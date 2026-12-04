@@ -649,3 +649,7 @@ html.wx .wx-hint { display: block; }
   .hero-title { font-size: 20px; }
   .hero-foot { margin-top: 10px; }
 }
+
+/* 触控目标补齐：顶栏打卡 chip / 分享按钮 */
+.streak-chip { min-height: 40px; }
+.share-btn { min-height: 40px; }
