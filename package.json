@@ -1,0 +1,14 @@
+﻿{
+  "name": "spanish-coach",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "西语教练 · 手机端西语学习网站（零框架前端 + 本地静态服务器）",
+  "scripts": {
+    "start": "node server.mjs",
+    "qr": "node scripts/make-qr.mjs"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4"
+  }
+}

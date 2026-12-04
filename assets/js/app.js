@@ -913,6 +913,15 @@
   };
 
   function loadShareInfo() {
+    var online = location.protocol === "https:" && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+    if (online) {
+      // 在线静态托管（如 GitHub Pages）：没有本机 /api，直接展示当前分享链接，避免 404
+      var box0 = $("#shareUrls");
+      if (box0) box0.innerHTML = '<div class="url-chip"><i style="background:#2f7d5d"></i><code>在线版：' + esc(location.href.split("#")[0]) + '</code></div>';
+      var qb = $("#qrBox");
+      if (qb) qb.innerHTML = '<div class="qr-fallback">在线版无需扫码：把本页链接直接分享到微信即可</div>';
+      return;
+    }
     if (typeof fetch !== "function") return;
     fetch("/api/health", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (info) {
       var box = $("#shareUrls");

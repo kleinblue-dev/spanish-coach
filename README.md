@@ -2,10 +2,21 @@
 
 手机端西语学习站（纯前端、零框架、零 CDN）：96 个 A1–A2 核心词间隔复习、8 段真实情景对话、4 种测验模式、12 张语法卡、连续打卡热力图。
 
-**在线打开**：https://kleinblue-dev.github.io/spanish-coach/
+## 在线打开（微信可打开）
 
-- 数据只保存在浏览器 localStorage，不上传服务器
-- 发音使用系统 TTS（手机需安装西班牙语语音包）
-- 本仓库只托管前端静态文件；本机完整版含 Node 静态服务器与二维码
+**https://kleinblue-dev.github.io/spanish-coach/**
+
+> 数据只保存在浏览器 localStorage，不上传服务器；发音用系统 TTS（手机需安装西班牙语语音包）。
+
+## 本机完整版（含 Node 服务器 + 扫码）
+
+```powershell
+npm install
+node server.mjs        # http://127.0.0.1:8090/，手机同一 Wi-Fi 可扫码访问
+```
+
+- `server.mjs`：零框架静态服务器，白名单只暴露前端资源，`/api/health`、`/api/qr`
+- `scripts/validate-data.cjs`：内容结构与变位答案自检
+- `scripts/make-qr.mjs`：生成本机/局域网/Tailscale 访问二维码
 
 内容为教学用途整理，欢迎 issue 指正西语细节。
