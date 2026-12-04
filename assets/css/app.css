@@ -1,4 +1,4 @@
-﻿/* ============================================================
+/* ============================================================
    西语教练 · Español Coach — 移动优先样式
    设计：暖纸底 + 西班牙红/藏红花黄；衬线西语 + 无衬线中文
    ============================================================ */
@@ -607,3 +607,45 @@ input[type="range"] { flex: 1; accent-color: var(--red); height: 26px; }
 .face.back .flash-word { flex: 0 0 auto; padding: 18px 0 4px; }
 .face.back .back-ex { margin-top: 12px; }
 .face.back .back-actions { margin-top: auto; }
+
+/* ================= 手机端适配增强 v1.1 ================= */
+html { touch-action: manipulation; }
+body { overscroll-behavior-x: none; }
+.app-shell { overscroll-behavior-y: contain; }
+
+/* 触控目标最小 40px */
+.icon-btn { width: 40px; height: 40px; }
+.streak-chip { padding: 9px 13px; }
+.section-head .link { min-height: 40px; display: inline-flex; align-items: center; padding: 8px 6px; }
+.tool-btn { min-height: 40px; }
+.chip-btn { min-height: 40px; display: inline-flex; align-items: center; }
+
+/* 昵称徽章不被挤换行 */
+.profile-info { min-width: 0; }
+.profile-badge { flex: none; white-space: nowrap; }
+
+/* 分享卡：按钮与微信提示 */
+.share-card { flex-wrap: wrap; }
+.share-body { min-width: 150px; }
+.share-btn { margin-top: 10px; }
+.wx-hint { display: none; margin-top: 8px; font-size: 10.5px; line-height: 1.55; color: #8a6200; background: #fdf6e3; border-radius: 9px; padding: 7px 10px; }
+html.wx .wx-hint { display: block; }
+.qr-box img.qr-static { object-fit: contain; }
+
+/* 窄屏（<=360px，如 iPhone SE / 安卓小屏） */
+@media (max-width: 360px) {
+  .share-card { flex-direction: column; align-items: stretch; }
+  .qr-box { width: 132px; height: 132px; margin: 0 auto; }
+  .profile-hero { gap: 10px; padding: 16px 14px; }
+  .avatar { width: 50px; height: 50px; font-size: 23px; }
+  .profile-name { font-size: 16px; }
+}
+
+/* 横屏小高度：压缩首屏，保证「开始学习」不被挤出 */
+@media (max-height: 430px) and (orientation: landscape) {
+  .appbar { padding-top: 8px; padding-bottom: 8px; }
+  .hero { padding: 14px 18px; }
+  .hero-sub, .hero-note { display: none; }
+  .hero-title { font-size: 20px; }
+  .hero-foot { margin-top: 10px; }
+}

@@ -899,11 +899,15 @@
     html += "</div>";
 
     html += '<div class="card share-card"><div class="qr-box" id="qrBox"><div class="qr-fallback" id="qrFallback">正在获取<br>本机访问地址<br>（需通过服务器打开）</div></div>' +
-      '<div class="share-body"><h3>手机扫码打开</h3><p>手机与电脑在同一 Wi-Fi，或用 Tailscale 外网访问。扫码即可开始。</p>' +
-      '<div class="url-chips" id="shareUrls"><div class="url-chip"><i></i><code>正在获取地址…</code></div></div></div></div>';
+      '<div class="share-body"><h3 id="shareTitle">手机扫码打开</h3><p id="shareDesc">手机与电脑在同一 Wi-Fi，或用 Tailscale 外网访问。扫码即可开始。</p>' +
+      '<div class="url-chips" id="shareUrls"><div class="url-chip"><i></i><code>正在获取地址…</code></div></div>' +
+      '<button class="btn btn-primary btn-sm btn-block share-btn" type="button" data-action="share-app">分享给朋友</button>' +
+      '<div class="wx-hint">微信内如不能直接打开，点右上角「···」→「在浏览器打开」。</div>' +
+      "</div></div>";
 
-    html += '<div class="card about"><b>西语教练 v1.0</b> · 2026-12-04<br>' +
+    html += '<div class="card about"><b>西语教练 v1.1</b> · 2026-12-04<br>' +
       "内容：96 个核心词 · 8 段情景对话 · 12 张语法卡 · 12 个动词变位。<br>" +
+      "分享：点上方「分享给朋友」把链接发到微信 / QQ，或让对方扫码。<br>" +
       "所有学习数据只保存在本机浏览器 localStorage，不上传任何服务器；朗读由手机系统 TTS 完成，不消耗流量。<br>" +
       "语音不标准时，去手机「设置 → 文字转语音」安装西班牙语语音包。</div>";
     html += '<div style="display:flex;gap:9px;margin-top:12px"><button class="danger-btn" style="flex:1" type="button" data-action="reset">清空学习数据</button></div>';
@@ -912,14 +916,20 @@
     loadShareInfo();
   };
 
+  function isOnlineHosting() {
+    return location.protocol === "https:" && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  }
+
   function loadShareInfo() {
-    var online = location.protocol === "https:" && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-    if (online) {
-      // 在线静态托管（如 GitHub Pages）：没有本机 /api，直接展示当前分享链接，避免 404
+    if (isOnlineHosting()) {
+      // 在线静态托管（如 GitHub Pages）：展示当前分享链接 + 静态二维码，避免请求本机 /api 产生 404
       var box0 = $("#shareUrls");
       if (box0) box0.innerHTML = '<div class="url-chip"><i style="background:#2f7d5d"></i><code>在线版：' + esc(location.href.split("#")[0]) + '</code></div>';
       var qb = $("#qrBox");
-      if (qb) qb.innerHTML = '<div class="qr-fallback">在线版无需扫码：把本页链接直接分享到微信即可</div>';
+      if (qb) qb.innerHTML = '<img class="qr-static" alt="扫码打开西语教练" src="assets/pages-qr.png">';
+      var st = $("#shareTitle"), sd = $("#shareDesc");
+      if (st) st.textContent = "扫码或分享给朋友";
+      if (sd) sd.textContent = "把链接发到微信 / QQ，同学点开就能用；学习数据各自保存在自己手机。";
       return;
     }
     if (typeof fetch !== "function") return;
@@ -941,19 +951,10 @@
       var status = $("#voiceStatus");
       if (status && TTS.hasSpanish) status.textContent = "已就绪 · " + (TTS.voice ? TTS.voice.name : "es-ES");
     }).catch(function () {
-      var online = location.protocol === "https:" && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
       var box = $("#shareUrls");
-      if (box) {
-        box.innerHTML = online
-          ? '<div class="url-chip"><i style="background:#2f7d5d"></i><code>在线版：' + esc(location.href.split("#")[0]) + '</code></div>'
-          : '<div class="url-chip"><i style="background:#c8102e"></i><code>当前是本地文件模式，扫码不可用</code></div>';
-      }
+      if (box) box.innerHTML = '<div class="url-chip"><i style="background:#c8102e"></i><code>当前是本地文件模式，扫码不可用</code></div>';
       var qrBox = $("#qrBox");
-      if (qrBox) {
-        qrBox.innerHTML = online
-          ? '<div class="qr-fallback">在线版无需扫码：把本页链接直接分享到微信即可</div>'
-          : '<div class="qr-fallback">二维码需要本机服务器：双击「启动西语教练」后再打开</div>';
-      }
+      if (qrBox) qrBox.innerHTML = '<div class="qr-fallback">二维码需要本机服务器：双击「启动西语教练」后再打开</div>';
     });
   }
 
@@ -1057,6 +1058,20 @@
       case "test-voice":
         TTS.speak("Hola, ¿cómo estás? Bienvenido a tu español.");
         break;
+      case "share-app": {
+        var shareUrl = isOnlineHosting() ? location.href.split("#")[0] : "https://kleinblue-dev.github.io/spanish-coach/";
+        var shareText = "西语教练 · Español Coach：96 个核心词间隔复习 + 8 段情景对话 + 听力/变位测验，打开即练。";
+        if (navigator.share) {
+          navigator.share({ title: "西语教练 · Español Coach", text: shareText, url: shareUrl }).catch(function () {});
+        } else if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(shareUrl).then(function () {
+            toast(isOnlineHosting() ? "链接已复制，粘贴到微信 / QQ 即可" : "已复制在线版链接（本机地址别人打不开）");
+          }).catch(function () { toast(shareUrl); });
+        } else {
+          toast(shareUrl);
+        }
+        break;
+      }
       case "reset": {
         if (window.confirm("确定清空全部学习数据？连续天数、错词、进度都会归零，且无法恢复。")) {
           if (window.confirm("再确认一次：真的要清空吗？")) {
@@ -1116,6 +1131,7 @@
     btn.addEventListener("click", function () { nav(btn.getAttribute("data-route")); });
   });
 
+  if (/MicroMessenger/i.test(navigator.userAgent || "")) document.documentElement.classList.add("wx");
   loadState();
   TTS.init();
   updateStreakChip(false);
