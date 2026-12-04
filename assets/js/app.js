@@ -1004,8 +1004,9 @@
     html += '<div class="card about"><b>西语教练 v1.2</b> · 2026-12-04<br>' +
       "内容：96 个核心词 · 8 段情景对话 · 12 张语法卡 · 12 个动词变位。<br>" +
       "分享：点上方「分享给朋友」把链接发到微信 / QQ，或让对方扫码。<br>" +
-      "所有学习数据只保存在本机浏览器 localStorage，不上传任何服务器；朗读由手机系统 TTS 完成，不消耗流量。<br>" +
-      "语音不标准时，去手机「设置 → 文字转语音」安装西班牙语语音包。</div>";
+      "所有学习数据只保存在本机浏览器 localStorage，不上传任何服务器。<br>" +
+      "发音优先播放内置西语 MP3（270 条，按需加载，不依赖手机语音包）；系统 TTS 仅作兜底。<br>" +
+      "没有声音时，点上方「声音自检」按提示排查。</div>";
     html += '<div style="display:flex;gap:9px;margin-top:12px"><button class="danger-btn" style="flex:1" type="button" data-action="reset">清空学习数据</button></div>';
     html += '<div style="text-align:center;font-size:10.5px;color:#a3988a;margin:16px 0 4px">Hecho con cariño · 每天 12 分钟，一年也能开口</div>';
     setView(html);
@@ -1192,7 +1193,7 @@
         break;
       }
       case "test-voice":
-        TTS.speak("Hola, ¿cómo estás? Bienvenido a tu español.");
+        TTS.speak(TEST_AUDIO_TEXT);
         break;
       case "sound-check": runSoundCheck(); break;
       case "share-app": {
