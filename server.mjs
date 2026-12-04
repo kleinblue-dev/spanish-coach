@@ -33,6 +33,8 @@ const MIME = {
   ".webp": "image/webp",
   ".ico": "image/x-icon",
   ".woff2": "font/woff2",
+  ".mp3": "audio/mpeg",
+  ".m4a": "audio/mp4",
   ".txt": "text/plain; charset=utf-8"
 };
 

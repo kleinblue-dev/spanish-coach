@@ -1,4 +1,4 @@
-﻿{
+{
   "name": "spanish-coach",
   "version": "1.0.0",
   "private": true,
@@ -10,5 +10,8 @@
   },
   "dependencies": {
     "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "msedge-tts": "^2.1.1"
   }
 }

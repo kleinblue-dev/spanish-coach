@@ -125,17 +125,45 @@
   var SCENE_MAP = {};
   DATA.scenes.forEach(function (s) { SCENE_MAP[s.id] = s; });
 
-  /* ---------------- 语音朗读（浏览器 TTS） ---------------- */
+  /* ---------------- 发音（内置录音优先，系统 TTS 兜底） ----------------
+   * 第一性原理：手机上没有「能出声」的保证——
+   *   ① 微信内置浏览器/X5 可能没有 speechSynthesis；
+   *   ② 安卓常见无西语语音包；③ iPhone 静音键会静音语音合成。
+   * 因此把发音做成独立资源（assets/audio/*.mp3），播放走 HTMLAudioElement；
+   * 系统 TTS 只作兜底，并内置「声音自检」把失败原因显性化。
+   */
+  var AUDIO_MAP = (window.ES_AUDIO && typeof window.ES_AUDIO === "object") ? window.ES_AUDIO : {};
+  var TEST_AUDIO_TEXT = "Hola. Esta es una prueba de sonido.";
+  var audioEl = null;
+  var audioToken = 0;
+
+  function getAudioEl() {
+    if (!audioEl) {
+      audioEl = new Audio();
+      audioEl.preload = "auto";
+      audioEl.setAttribute("playsinline", "");
+      audioEl.setAttribute("webkit-playsinline", "");
+    }
+    return audioEl;
+  }
+
   var TTS = {
     supported: typeof window.speechSynthesis !== "undefined" && typeof window.SpeechSynthesisUtterance !== "undefined",
     voice: null,
     hasSpanish: false,
     warned: false,
+    noSoundWarned: false,
+    lastMethod: "",
+    lastError: "",
+    voices: [],
+    _seq: 0,
+    _startSeq: 0,
     init: function () {
       if (!this.supported) return;
       var self = this;
       var load = function () {
         var vs = window.speechSynthesis.getVoices() || [];
+        self.voices = vs;
         if (!vs.length) return;
         var es = vs.filter(function (v) { return /^es([-_]|$)/i.test(v.lang); });
         self.hasSpanish = es.length > 0;
@@ -145,11 +173,11 @@
           if (/es-ES/i.test(v.lang)) s += 4;
           if (/es-MX|es-US|es-419/i.test(v.lang)) s += 3;
           if (/Google/i.test(v.name)) s += 3;
-          if (/Microsoft|Helena|Sabina|Mónica|Monica|Paulina|Google/i.test(v.name)) s += 2;
+          if (/Microsoft|Helena|Sabina|Mónica|Monica|Paulina|Elvira|Dalia/i.test(v.name)) s += 2;
           if (v.localService) s += 1;
           return s;
         };
-        es.sort(function (a, b) { return score(b) - score(a); });
+        es.sort(function (x, y) { return score(y) - score(x); });
         self.voice = es[0];
         document.dispatchEvent(new CustomEvent("tts-ready"));
       };
@@ -158,39 +186,103 @@
       setTimeout(load, 900);
       setTimeout(load, 2500);
     },
-    speak: function (text, onend) {
+    audioCount: function () { return Object.keys(AUDIO_MAP).length; },
+    hasAudio: function (text) { return !!(AUDIO_MAP && AUDIO_MAP[text]); },
+    warm: function () { return getAudioEl(); },
+    playAudio: function (text, onstart, onend, onfail) {
+      var file = AUDIO_MAP && AUDIO_MAP[text];
+      if (!file) return false;
+      var el = getAudioEl();
+      var token = ++audioToken;
+      try { el.pause(); } catch (e) {}
+      try { el.currentTime = 0; } catch (e) {}
+      el.onplaying = function () { if (token !== audioToken) return; TTS.lastMethod = "audio"; if (onstart) onstart(); };
+      el.onended = function () { if (token !== audioToken) return; if (onend) onend(); };
+      el.onerror = function () { if (token !== audioToken) return; TTS.lastError = "audio-error"; if (onfail) onfail(); else if (onend) onend(); };
+      el.src = "assets/audio/" + file;
+      var p = el.play();
+      if (p && typeof p.catch === "function") {
+        p.catch(function (err) {
+          if (token !== audioToken) return;
+          TTS.lastError = "audio-blocked:" + ((err && err.name) || "");
+          if (onfail) onfail(); else if (onend) onend();
+        });
+      }
+      return true;
+    },
+    speakTTS: function (text, onstart, onend) {
       if (!this.supported || !text) { if (onend) onend(); return false; }
       try {
+        if (window.speechSynthesis.paused) window.speechSynthesis.resume();
         window.speechSynthesis.cancel();
         var u = new window.SpeechSynthesisUtterance(String(text));
         u.lang = this.voice ? this.voice.lang : "es-ES";
         if (this.voice) u.voice = this.voice;
         u.rate = clamp(state.settings.rate || 0.95, 0.6, 1.4);
         u.pitch = 1;
+        u.volume = 1;
         var done = false, safetyTimer = null;
+        var self = this;
         function finish() {
           if (done) return;
           done = true;
           if (safetyTimer) clearTimeout(safetyTimer);
           if (onend) onend();
         }
+        u.onstart = function () { TTS.lastMethod = "tts"; if (onstart) onstart(); };
         if (onend) {
           u.onend = finish;
-          u.onerror = finish;
-          // 无西语语音包/引擎不回调 onend 时的兜底：按字数估算朗读时长后继续
+          u.onerror = function (e) { TTS.lastError = "tts-" + ((e && e.error) || "error"); finish(); };
           var est = Math.max(1600, String(text).length * 95);
           safetyTimer = setTimeout(finish, est + 1200);
         }
         window.speechSynthesis.speak(u);
         if (!this.hasSpanish && !this.warned) {
           this.warned = true;
-          setTimeout(function () { toast("未检测到西语语音包，朗读可能不标准。可在系统设置中安装西班牙语语音。"); }, 400);
+          setTimeout(function () { toast("系统未装西语语音包：优先使用内置录音；若无声请到「我的 → 声音自检」排查。"); }, 400);
         }
         return true;
-      } catch (e) { if (onend) onend(); return false; }
+      } catch (e) { this.lastError = "tts-throw"; if (onend) onend(); return false; }
     },
-    stop: function () { if (this.supported) { try { window.speechSynthesis.cancel(); } catch (e) {} } }
+    speak: function (text, onend) {
+      if (!text) { if (onend) onend(); return false; }
+      var self = this;
+      var seq = ++this._seq;
+      var markStart = function () { self._startSeq = seq; };
+      var handled = false;
+      var fallback = function () {
+        if (handled) return;
+        handled = true;
+        self.speakTTS(text, markStart, onend);
+      };
+      if (this.hasAudio(text)) {
+        var okAudio = this.playAudio(text, markStart, function () { handled = true; if (onend) onend(); }, fallback);
+        if (okAudio) { this._watch(seq); return true; }
+      }
+      var ok = this.speakTTS(text, markStart, onend);
+      if (ok) this._watch(seq);
+      else if (!this.noSoundWarned) {
+        this.noSoundWarned = true;
+        toast("当前环境无法发声：微信内置浏览器可能不支持语音，请点右上角「···」→「在浏览器打开」。");
+      }
+      return ok;
+    },
+    _watch: function (seq) {
+      setTimeout(function () {
+        if (TTS._startSeq === seq || TTS.noSoundWarned || document.hidden) return;
+        TTS.noSoundWarned = true;
+        if (!TTS.lastError) TTS.lastError = "no-sound";
+        toast("没有听到声音？检查媒体音量/静音键，或到「我的 → 声音自检」排查");
+      }, 2200);
+    },
+    stop: function () {
+      if (this.supported) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+      if (audioEl) { try { audioEl.pause(); } catch (e) {} audioToken++; }
+    }
   };
+
+  /* iOS 需要在用户手势内初始化/解锁音频通道：首次触摸即预热 HTMLAudio */
+  document.addEventListener("pointerdown", function () { TTS.warm(); }, { once: true, capture: true });
 
   /* ---------------- 图标 ---------------- */
   var ICON = {
@@ -435,7 +527,7 @@
       '<div class="flash-hint">点击卡片查看释义</div></div>';
     html += '<div class="face back"><div class="flash-kicker"><span class="flash-unit">释义</span><span class="flash-chip">' + esc(w.level) + '</span></div>' +
       '<div class="flash-word" style="justify-content:flex-start;padding-top:6px"><span class="back-zh">' + esc(w.zh) + "</span></div>" +
-      '<div class="back-ex"><div class="es">' + esc(w.ex) + '</div><div class="zh">' + esc(w.exZh) + "</div></div>" +
+      '<div class="back-ex"><div class="es">' + esc(w.ex) + '</div><div class="zh">' + esc(w.exZh) + '</div><button class="tool-btn back-ex-audio" type="button" data-action="speak" data-text="' + esc(w.ex) + '">🔊 听例句</button></div>' +
       '<div class="back-actions"><button class="btn btn-soft-red" type="button" data-action="grade-bad">不熟</button>' +
       '<button class="btn btn-soft-green" type="button" data-action="grade-ok">认识</button></div></div>';
     html += "</div></div>";
@@ -773,7 +865,6 @@
     html += '<div class="feedback" id="feedback"></div>';
     html += '<div class="quiz-foot"><button class="btn btn-primary btn-block hidden" id="nextBtn" type="button" data-action="next-q">下一题 →</button></div>';
     setView(html);
-    if (item.speakText && q.idx === 0) setTimeout(function () { TTS.speak(item.speakText); }, 260);
   }
 
   function answerQuestion(i) {
@@ -809,8 +900,12 @@
     q.idx++;
     if (q.idx >= q.questions.length) { finishQuiz(); return; }
     renderQuiz();
-    var item = q.questions[q.idx];
-    if (item.speakText) setTimeout(function () { TTS.speak(item.speakText); }, 260);
+  }
+
+  function speakQuizPrompt() {
+    if (!quizState || quizState.finished) return;
+    var item = quizState.questions[quizState.idx];
+    if (item && item.speakText) TTS.speak(item.speakText);
   }
 
   function finishQuiz() {
@@ -905,7 +1000,8 @@
       '<div class="wx-hint">微信内如不能直接打开，点右上角「···」→「在浏览器打开」。</div>' +
       "</div></div>";
 
-    html += '<div class="card about"><b>西语教练 v1.1</b> · 2026-12-04<br>' +
+    html += '<div class="card sound-card"><div class="setting-row"><div class="setting-info"><div class="setting-name">声音自检</div><div class="setting-desc">没有声音？点这里检测内置录音与系统语音</div></div><button class="btn btn-ghost btn-sm" type="button" data-action="sound-check">开始自检</button></div><div id="soundCheckBody" class="sound-body"></div></div>';
+    html += '<div class="card about"><b>西语教练 v1.2</b> · 2026-12-04<br>' +
       "内容：96 个核心词 · 8 段情景对话 · 12 张语法卡 · 12 个动词变位。<br>" +
       "分享：点上方「分享给朋友」把链接发到微信 / QQ，或让对方扫码。<br>" +
       "所有学习数据只保存在本机浏览器 localStorage，不上传任何服务器；朗读由手机系统 TTS 完成，不消耗流量。<br>" +
@@ -956,6 +1052,46 @@
       var qrBox = $("#qrBox");
       if (qrBox) qrBox.innerHTML = '<div class="qr-fallback">二维码需要本机服务器：双击「启动西语教练」后再打开</div>';
     });
+  }
+
+  function runSoundCheck() {
+    var box = $("#soundCheckBody");
+    if (!box) return;
+    var ua = navigator.userAgent || "";
+    var env = /MicroMessenger/i.test(ua) ? "微信内置浏览器" : /iPhone|iPad|iPod/i.test(ua) ? "iPhone / iPad" : /Android/i.test(ua) ? "Android" : "桌面浏览器";
+    var voices = (TTS.supported && window.speechSynthesis.getVoices) ? window.speechSynthesis.getVoices() : [];
+    var es = voices.filter(function (v) { return /^es([-_]|$)/i.test(v.lang); });
+    var lines = [];
+    lines.push("<b>环境</b>：" + esc(env) + " · " + (isOnlineHosting() ? "在线版" : "本机版"));
+    lines.push("<b>内置录音</b>：" + (TTS.audioCount() ? TTS.audioCount() + " 条（优先播放，不依赖手机语音包）" : "未打包"));
+    lines.push("<b>系统语音</b>：" + (TTS.supported ? (voices.length ? voices.length + " 个语音，其中西语 " + es.length + " 个" : "引擎在，但语音列表为空") : "此浏览器不支持 speechSynthesis"));
+    box.innerHTML = lines.map(function (t) { return '<div class="sound-line">' + t + "</div>"; }).join("") +
+      '<div class="sound-line" id="soundResult">正在播放测试音…</div>' +
+      '<div class="sound-tips">自检会依次测试：内置录音 → 系统语音。完全无声时依次检查：① 手机媒体音量 / 静音键；② 微信内请点右上角「···」→「在浏览器打开」；③ 设置 → 文字转语音 → 安装西班牙语。</div>';
+    var result = $("#soundResult");
+    var got = false;
+    var finishFail = function () {
+      if (!got && result) result.textContent = "❌ 两种方式都没有声音：请检查媒体音量/静音键；微信内请用浏览器打开。";
+    };
+    var ttsTest = function () {
+      if (got) return;
+      TTS.speakTTS("Hola. Esta es una prueba de sonido.", function () {
+        got = true;
+        if (result) result.textContent = "✅ 系统语音：可以发声（内置录音未成功，可能是文件/网络问题）";
+      }, function () {
+        if (!got && result) result.textContent = "⚠️ 系统语音没有回调：可能没有西语语音包，或当前浏览器不支持 TTS。";
+      });
+      setTimeout(finishFail, 5000);
+    };
+    if (TTS.hasAudio(TEST_AUDIO_TEXT)) {
+      TTS.playAudio(TEST_AUDIO_TEXT, function () {
+        got = true;
+        if (result) result.textContent = "✅ 内置录音：正常发声（若你仍听不到，请检查手机媒体音量与静音键）";
+      }, function () { }, ttsTest);
+      setTimeout(function () { if (!got) ttsTest(); }, 3500);
+    } else {
+      ttsTest();
+    }
   }
 
   /* ---------------- 交互事件 ---------------- */
@@ -1046,9 +1182,9 @@
         nav("scene", next);
         break;
       }
-      case "mode": startQuiz(target.getAttribute("data-kind")); break;
+      case "mode": startQuiz(target.getAttribute("data-kind")); speakQuizPrompt(); break;
       case "answer": answerQuestion(parseInt(target.getAttribute("data-i"), 10)); break;
-      case "next-q": nextQuestion(); break;
+      case "next-q": nextQuestion(); speakQuizPrompt(); break;
       case "replay-q": {
         if (!quizState) break;
         var curQ = quizState.questions[quizState.idx];
@@ -1058,6 +1194,7 @@
       case "test-voice":
         TTS.speak("Hola, ¿cómo estás? Bienvenido a tu español.");
         break;
+      case "sound-check": runSoundCheck(); break;
       case "share-app": {
         var shareUrl = isOnlineHosting() ? location.href.split("#")[0] : "https://kleinblue-dev.github.io/spanish-coach/";
         var shareText = "西语教练 · Español Coach：96 个核心词间隔复习 + 8 段情景对话 + 听力/变位测验，打开即练。";
