@@ -1,0 +1,80 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#f7f2e8">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="西语教练">
+  <meta name="description" content="西语教练 · 手机端西语学习教练：96 核心词间隔复习、8 段情景对话、听力与变位测验、12 张语法卡，数据保存在本机。">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="西语教练">
+  <meta property="og:title" content="西语教练 · Español Coach">
+  <meta property="og:description" content="手机端西语学习教练：96 个核心词间隔复习、8 段真实情景对话、听力与动词变位测验、12 张语法卡。打开即练。">
+  <meta property="og:url" content="https://kleinblue-dev.github.io/spanish-coach/">
+  <meta property="og:image" content="https://kleinblue-dev.github.io/spanish-coach/assets/icon.svg">
+  <meta name="twitter:card" content="summary">
+  <title>西语教练 · Español Coach</title>
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+  <div class="app-shell" id="app">
+    <header class="appbar" id="appbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">E<span class="brand-tilde">~</span></span>
+        <span class="brand-text">
+          <strong>西语教练</strong>
+          <small>ESPAÑOL COACH</small>
+        </span>
+      </div>
+      <div class="appbar-right">
+        <button class="streak-chip" id="streakChip" type="button" aria-label="连续打卡天数">
+          <span class="streak-flame" aria-hidden="true">🔥</span>
+          <span id="streakNum">0</span>
+          <small>天</small>
+        </button>
+      </div>
+    </header>
+
+    <main class="view" id="view" aria-live="polite">
+      <div class="boot">
+        <div class="boot-logo">Eñ</div>
+        <p>正在唤醒你的西语教练…</p>
+      </div>
+    </main>
+
+    <nav class="tabbar" id="tabbar" aria-label="主导航">
+      <button class="tab" data-route="today" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 4.5 8.4v11.4a1.2 1.2 0 0 0 1.2 1.2h4.1v-6.4h4.4V21h4.1a1.2 1.2 0 0 0 1.2-1.2V8.4Z"/></svg>
+        <span>今日</span>
+      </button>
+      <button class="tab" data-route="vocab" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="6.2" width="14" height="13" rx="2.4"/><path d="M6.8 6.2V4.8A1.8 1.8 0 0 1 8.6 3h9.6a2 2 0 0 1 2 2v11.4a2 2 0 0 1-2 2h-.9"/><path d="M7 10.2h7M7 13.6h5"/></svg>
+        <span>单词</span>
+      </button>
+      <button class="tab" data-route="scenes" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 11.4c0 4-3.7 7.2-8.2 7.2-1 0-2-.15-2.9-.42L4.2 20l1.1-3.5A6.9 6.9 0 0 1 3.8 11.4c0-4 3.7-7.2 8.2-7.2s8.2 3.2 8.2 7.2Z"/><path d="M8.4 10.4h7.2M8.4 13.4h4.6"/></svg>
+        <span>场景</span>
+      </button>
+      <button class="tab" data-route="drill" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="4.4"/><circle cx="12" cy="12" r="1.1" class="dot"/></svg>
+        <span>训练</span>
+      </button>
+      <button class="tab" data-route="me" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.6" r="3.9"/><path d="M4.4 20.4c.7-3.7 3.8-6.1 7.6-6.1s6.9 2.4 7.6 6.1"/></svg>
+        <span>我的</span>
+      </button>
+    </nav>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <noscript><p class="noscript">请启用 JavaScript 后使用「西语教练」。</p></noscript>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

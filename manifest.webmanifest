@@ -1,0 +1,16 @@
+﻿{
+  "name": "西语教练 · Español Coach",
+  "short_name": "西语教练",
+  "description": "手机端西语学习教练：96 核心词间隔复习、8 段情景对话、听力与变位测验、12 张语法卡。",
+  "lang": "zh-CN",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f7f2e8",
+  "theme_color": "#c8102e",
+  "icons": [
+    { "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}
