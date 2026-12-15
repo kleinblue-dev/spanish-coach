@@ -12,8 +12,10 @@
     "ai:restart": "node scripts/local-ai.mjs restart",
     "ai:status": "node scripts/local-ai.mjs status",
     "eval:ai": "node scripts/eval-ai.mjs",
+    "kb:lint": "node scripts/kb-lint.mjs",
     "qr": "node scripts/make-qr.mjs",
-    "validate": "node scripts/validate-data.cjs"
+    "validate": "node scripts/validate-data.cjs",
+    "qr:demo": "node scripts/make-demo-qr.mjs"
   },
   "dependencies": {
     "qrcode": "^1.5.4"

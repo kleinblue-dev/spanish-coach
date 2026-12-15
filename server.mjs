@@ -1,7 +1,7 @@
 /**
  * 西语教练 · RUTA 西语行纪 — 本地服务器（零框架，Node 内置模块）
  * ------------------------------------------------------------------
- * 静态资源：只对外暴露白名单内的前端资源（index.html / manifest / assets/**），源码、node_modules、日志一律 404。
+ * 静态资源：只对外暴露白名单内的前端资源（index.html / manifest / assets/** / demo.html / docs/** / deck/**），源码、node_modules、日志、package 一律 404。
  * API：
  *   GET  /api/health        健康检查 + 手机可访问地址 + AI 状态摘要
  *   GET  /api/qr            二维码 PNG（保留）
@@ -154,7 +154,7 @@ function pickPrimary(urls) {
   return urls.find((u) => u.kind === "lan") || urls.find((u) => u.kind === "tailnet") || urls[0];
 }
 
-/** 白名单解析：只有 index.html / assets/** / manifest.webmanifest 可被访问 */
+/** 白名单解析：index.html / manifest / assets/** / demo.html / docs/** / deck/**（只允许公开文档与演示材料；源码、脚本、日志、package 一律 404） */
 function resolvePublic(rawPath) {
   let p;
   try { p = decodeURIComponent(rawPath.split("?")[0]); } catch { return null; }
@@ -163,10 +163,24 @@ function resolvePublic(rawPath) {
   const norm = path.posix.normalize(p);
   if (norm === "/" || norm === "/index.html") return path.join(ROOT, "index.html");
   if (norm === "/manifest.webmanifest") return path.join(ROOT, "manifest.webmanifest");
+  if (norm === "/demo.html") return path.join(ROOT, "demo.html");
   if (norm.startsWith("/assets/")) {
     const assetsRoot = path.join(ROOT, "assets");
     const full = path.resolve(ROOT, "." + norm);
     if (!full.startsWith(assetsRoot + path.sep)) return null;
+    return full;
+  }
+  /* 公开文档与答辩材料：允许 docs/**、deck/**，但只限可公开的扩展名 */
+  const publicDirs = {
+    "/docs/": { root: path.join(ROOT, "docs"), exts: [".md", ".html", ".txt", ".pdf", ".png", ".jpg", ".jpeg", ".webp"] },
+    "/deck/": { root: path.join(ROOT, "deck"), exts: [".html", ".css", ".md", ".txt", ".pdf", ".pptx", ".py", ".png", ".jpg", ".jpeg", ".webp", ".svg"] }
+  };
+  for (const [prefix, cfg] of Object.entries(publicDirs)) {
+    if (!norm.startsWith(prefix)) continue;
+    const full = path.resolve(ROOT, "." + norm);
+    if (!full.startsWith(cfg.root + path.sep)) return null;
+    const ext = path.extname(full).toLowerCase();
+    if (!cfg.exts.includes(ext)) return null;
     return full;
   }
   return null;
@@ -187,7 +201,10 @@ const MIME = {
   ".woff2": "font/woff2",
   ".mp3": "audio/mpeg",
   ".m4a": "audio/mp4",
-  ".txt": "text/plain; charset=utf-8"
+  ".txt": "text/plain; charset=utf-8",
+  ".md": "text/markdown; charset=utf-8",
+  ".pdf": "application/pdf",
+  ".pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation"
 };
 /* ---------------- 限流（滑动窗口，按客户端 IP；回环豁免/高额度） ---------------- */
 const rateBuckets = new Map();
@@ -569,7 +586,7 @@ const server = http.createServer(async (req, res) => {
       return res.end("404 Not Found · 西语教练");
     }
     const ext = path.extname(filePath).toLowerCase();
-    const isText = [".html", ".js", ".css", ".json", ".webmanifest", ".svg", ".txt"].includes(ext);
+    const isText = [".html", ".js", ".css", ".json", ".webmanifest", ".svg", ".txt", ".md"].includes(ext);
     const headers = {
       "Content-Type": MIME[ext] || "application/octet-stream",
       "Content-Length": stat.size,

@@ -12,6 +12,25 @@
 
 ---
 
+## 创意组快速入口
+
+> **创意组定位**：场景创新优先——不是通用 AI 答疑助手，而是把本地 Qwen 3-4B 放进「西班牙语 × 中拉经贸 × 外贸洽谈 / 港口物流」的可审计学习工作流（76 条案头 + 6 条审计规则 + 检索→装配→生成→审计→落档；零 API Key、可离线）。**评委模式页 [`demo.html`](demo.html)** 汇总 3 分钟现场路线、对比表、证据与兜底。
+
+| 你要找的 | 位置 |
+|---|---|
+| 创意组作战手册（8 大板块、公平对比、演示方案、Q&A、团队、市场、工作台搭建） | [`docs/CREATIVE-TRACK.md`](docs/CREATIVE-TRACK.md) |
+| 18 页答辩 PPT 精确文案 + 讲稿（每页字段化） | [`docs/CREATIVE-DECK-COPY.md`](docs/CREATIVE-DECK-COPY.md) |
+| 新答辩 PPT / PDF（RUTA 18 页） | [`deck/西语教练-创意组答辩-v4.pptx`](deck/西语教练-创意组答辩-v4.pptx) · [`deck/西语教练-创意组答辩-v4.pdf`](deck/西语教练-创意组答辩-v4.pdf) · 源 [`deck/index.html`](deck/index.html) |
+| 评委模式 / 现场演示入口（3 分钟路线） | [`demo.html`](demo.html) · 二维码 `assets/demo-qr.png`（`npm run qr:demo`） |
+| 在工作台搭 AI 工作流与知识库（30 分钟闭环 / KB 扩展 / 换垂直） | [`docs/AI-WORKFLOW-KB-GUIDE.md`](docs/AI-WORKFLOW-KB-GUIDE.md) |
+| 案头体检 | `npm run kb:lint`（→ `KB OK: 76 entries, 6 audit rules, 0 errors, 0 warnings`） |
+| 证据与旧材料替换（旧策划书/旧 PPT/升级说明书） | [`docs/COMPETITION.md`](docs/COMPETITION.md)（§6 证据表 · §8 替换包）· [`docs/COPY-AUDIT.md`](docs/COPY-AUDIT.md) |
+| 在线入口 | Pages https://kleinblue-dev.github.io/spanish-coach/ · Funnel https://node-1.tail86111e.ts.net:8443/ · 本机 http://127.0.0.1:8090/ |
+
+> 演示材料（`demo.html`、`/docs/**`、`/deck/**`）在本机/Funnel 由白名单直接提供，Pages 上同样可访问；源码、脚本、`package.json` 与 `README` 在本地/Funnel 仍 404。仓库是**公开仓库（public）**，当前未附 LICENSE，故不称"开源"；如需开源由团队/指导教师决定并补许可证。
+
+---
+
 ## 1. v4.0 新在哪里
 
 v3.1 的「知识库约束的陪练工作流」解决的是"AI 说得准不准"；v4.0 解决另外两件事：**它看起来、读起来是不是一件作品**，以及**评委和用户能不能零门槛地把它跑起来**。
@@ -43,6 +62,7 @@ v3.1 的「知识库约束的陪练工作流」解决的是"AI 说得准不准"�
 1. **零 API Key**：全站没有密钥、服务商、模型名输入项，不需要注册任何云服务账号，也没有按量计费。
 2. **数据与隐私**：学习记录与对话线程只写浏览器 `localStorage`；对话经本机 Node 代理转发给本机 llama.cpp 推理，**不写入服务器日志**，不经过任何第三方大模型服务。在 Pages / Funnel 上，对话经 Tailscale 加密隧道到这台演示机、推理仍在本机完成；演示机不存储对话，学习记录仍在浏览器里。
 3. **静态站与完整版是两种体验**：GitHub Pages 上的内容、词册、情境、训练、跟读、丝路之窗、行囊与本地完整版一致；Lucía 的实时生成依赖演示桥在线。离线是正常的降级状态，不是报错。
+4. **评委模式 / 现场演示入口**：`demo.html`（Pages `https://kleinblue-dev.github.io/spanish-coach/demo.html`；本机/Funnel `/demo.html`）汇总 3 分钟路线、对比表、证据与兜底；演示材料 `/docs/**`、`/deck/**` 在本地/Funnel/Pages 均可直接访问（源码/脚本/package/README 在本地与 Funnel 仍 404）。
 
 ---
 
@@ -141,6 +161,8 @@ Lucía 不是"AI 机器人"，是这本行纪里的**本地陪练 / 学习顾问
 
 **怎么扩容**：在 `kb.js` 的 `ENTRIES` 追加条目（同 `id` 覆盖）→ 跑校验与检索抽检 → 刷新即生效；条目数、面板计数、提示词都动态读取 `ES_KB.size`，不需要改 UI。
 
+**想自己加条目、加审计规则，或把这套工作流换到别的垂直领域？** 见 [`docs/AI-WORKFLOW-KB-GUIDE.md`](docs/AI-WORKFLOW-KB-GUIDE.md)；改完先跑 `node scripts/kb-lint.mjs`（`npm run kb:lint`）再跑 `node scripts/eval-ai.mjs`。
+
 **为什么需要这条工作流（实测对照）**：把同一道 FOB/CIF 问题**不带系统提示、不带案头**直接丢给 4B 模型（裸调，非产品路径），它会答"风险在货物越过船舷时转移""CIF 是目的港交货"，还夹带 Markdown 表格与 emoji（QA 基线：`E:\Games\_tmp\qa-v4\logs\ai-baseline.log`，约 6.2 s/题）；走产品链路（案头 + 系统提示 + 格式约束 + 审计）后回答正确。这条对照是工作流存在的直接理由，也写在 `docs/COMPETITION.md` 第 6 节证据表第 8 行。
 
 ---
@@ -162,6 +184,7 @@ Lucía 不是"AI 机器人"，是这本行纪里的**本地陪练 / 学习顾问
 **316 条内置西语发音**：108 词 + 108 例句 + 61 句对话（62 句场景对白中有 1 句复用例句录音）+ 8 条国家文化句 + 10 条格言 + 20 条常用短语 + 1 条声音自检句，共 316 个 MP3（4,580,496 字节，约 4.4 MiB），用 Edge 神经网络语音 `es-ES-ElviraNeural` 预生成；**运行时优先播放内置发音**，不依赖手机语音包，微信内置浏览器/无 TTS 的安卓机也能出声；系统 TTS 仅作兜底。音频是合成发音，不是真人录音。
 
 **其它**：PWA manifest 与图标（可添加到主屏幕；无 Service Worker，不宣称离线缓存）；无外部 CDN、无外链字体、无外链图片，运行时 0 外部请求；桌面侧栏 + 移动底部标签栏；WCAG AA 对比度目标、键盘焦点、`prefers-reduced-motion`；`og-cover.png` 用于分享卡片。
+
 ---
 
 ## 7. 验证与评测
@@ -171,6 +194,7 @@ Lucía 不是"AI 机器人"，是这本行纪里的**本地陪练 / 学习顾问
 ```powershell
 # 1) 内容与音频自检
 node scripts/validate-data.cjs            # 或 npm run validate
+node scripts/kb-lint.mjs                  # 或 npm run kb:lint；只读体检 KB（条数/ID/类别/审计规则/固定样例/零误报），不改运行时
 
 # 2) 语法检查
 node --check server.mjs
@@ -184,7 +208,7 @@ node --check scripts/start-app.mjs
 node --check scripts/eval-ai.mjs
 
 # 3) 本地 AI 评测（16 题固定题库；真实链路 ES_AI.ask → /api/chat → llama-server）
-node scripts/eval-ai.mjs                  # 或 npm run eval:ai；默认输出 E:\Games\_tmp\ai\eval-ai-report.md / eval-ai-raw.json
+node scripts/eval-ai.mjs                  # 或 npm run eval:ai；默认输出 <项目>/_ai-eval/eval-ai-report.md / eval-ai-raw.json；本仓库证据用 --out=E:\Games\_tmp\ai 生成
 # 参数：--base=http://127.0.0.1:8090  --out=<证据目录>  --only=<id>  --help
 
 # 4) 规则审计固定样例（3 命中 + 1 无误报；不调用模型）
@@ -222,8 +246,8 @@ node -e "global.window=global;require('./assets/js/kb.js');const k=globalThis.ES
   │  学习数据：localStorage（escoach.v1，不落服务器）
   ▼  同源 POST /api/chat  ·  GET /api/ai/status（Pages 上经 config.js 的 aiBase → Funnel）
 本机 Node 代理（server.mjs，0.0.0.0:8090，无框架）
-  │  白名单仅暴露 index.html / assets/** / manifest.webmanifest
-  │  + /api/health、/api/qr、/api/ai/status、/api/chat
+  │  白名单仅暴露 index.html / assets/** / manifest.webmanifest / demo.html / docs/** / deck/**
+  │  + /api/health、/api/qr、/api/ai/status、/api/chat（源码/脚本/package/README 仍 404）
   │  /api/chat：messages 数组、最近 10 条、单条 ≤2000 字、system ≤8000 字、总长 ≤28000 字；
   │  限流（公网 20/分、回环 120/分）、并发 3、超时 60 s；不记录对话内容；错误映射为 JSON
   ▼  http://127.0.0.1:11435/v1/chat/completions（仅本机回环）
@@ -237,6 +261,8 @@ llama.cpp llama-server（仅 127.0.0.1:11435）→ Qwen3-4B-Instruct-2507 F16 GG
 | 路径 | 作用 |
 |---|---|
 | `index.html` | 应用外壳：rail / masthead / `#view` / 底部 tabbar / toast；本地字体与样式、JS 加载顺序（audio-map → data → kb → config → ai → app） |
+| `demo.html` | 评委模式 / 现场演示入口：3 分钟路线、对比表、工作流、证据、兜底与问答；纯静态，可离线打开；二维码 `assets/demo-qr.png`（`npm run qr:demo`） |
+| `deck/` | 创意组答辩材料：`index.html`（RUTA 18 页源）、`西语教练-创意组答辩-v4.pptx` / `.pdf`、`README.md`（重建说明）、`assets/`、`slides/`（18 页 PNG）；可重建 |
 | `assets/css/app.css`、`assets/css/fonts.css` | 「RUTA」视觉系统：纸/墨/印泥红/瓷砖蓝/赭金、印刷排版、响应式；本地 @font-face |
 | `assets/fonts/` | Fraunces 5 个 woff2（400/600/700 + 400/600 italic）；Noto Serif SC 3 个 woff2（400/600/700 子集）；两份 OFL 许可 |
 | `assets/img/` | 自绘 SVG：sprite（图标）、logo-mark、route-map、lucia-seal、pattern-azulejo；`og-cover.png`（分享封面）；`README.md`（设计说明/许可）；无外部图片 |
@@ -251,18 +277,23 @@ llama.cpp llama-server（仅 127.0.0.1:11435）→ Qwen3-4B-Instruct-2507 F16 GG
 | `server.mjs` | 零框架本机服务器 + 白名单静态托管 + `/api/health`、`/api/qr`、`/api/ai/status`、`/api/chat` |
 | `scripts/local-ai.mjs` | 本机模型管理：`start` / `stop` / `restart` / `status` / `logs`（检测 11435、拉起 llama-server、等待 ≤90 s、PID/日志、只监听本机） |
 | `scripts/start-app.mjs` | 一键启动编排：拉起模型（失败不阻塞）→ 确保 8090 → 打印地址 → 打开浏览器；`--no-open` / `--no-ai` |
-| `scripts/eval-ai.mjs` | 本地 AI 评测：16 题固定题库 + 检索/审计单元；输出 `eval-ai-report.md` / `eval-ai-raw.json` |
+| `scripts/eval-ai.mjs` | 本地 AI 评测：16 题固定题库 + 检索/审计单元；输出 `eval-ai-report.md` / `eval-ai-raw.json`（默认 `<项目>/_ai-eval/`；本仓库证据用 `--out` 指定） |
+| `scripts/kb-lint.mjs` | 案头只读体检：条目/ID/类别/计数/审计规则/事实哨兵/固定样例与 FOB-CIF 召回自检（`--json` 可机读；`npm run kb:lint`） |
+| `scripts/make-demo-qr.mjs` | 生成 `assets/demo-qr.png`（QR → Pages `/demo.html`；`npm run qr:demo`） |
 | `scripts/validate-data.cjs` | 内容结构、变位答案与音频覆盖自检 |
 | `scripts/generate-audio.cjs` | 重建 316 条发音（`npm i -D msedge-tts`，联网，仅构建期） |
 | `scripts/make-qr.mjs` | 生成局域网/本机访问二维码 |
 | `启动西语教练.cmd` / `.ps1` | 一键启动：`scripts/start-app.mjs`（模型未运行则拉起；站点未运行则后台启动；默认打开浏览器；ps1 支持 `-NoOpen` / `-NoAi`） |
 | `run-server.cmd` | 先确保本机模型启动，再在前台运行 `node server.mjs`（不打开浏览器） |
-| `package.json` | v4.0.0；脚本：`start`（仅 server）、`start:full`（start-app）、`ai:start/stop/restart/status`、`eval:ai`、`qr`、`validate` |
+| `package.json` | v4.0.0；脚本：`start`（仅 server）、`start:full`（start-app）、`ai:start/stop/restart/status`、`eval:ai`、`kb:lint`、`qr`、`qr:demo`、`validate` |
 | `logs/`（运行时生成，不随仓库） | `server.pid`、`server.log`、`server.err.log`、`llama-server.log` / `.err` / `.pid` |
-| `docs/COMPETITION.md` | v4.0 作品说明、评分口径对齐、演示脚本、评委问答、证据表、旧材料替换段落与 PPT 逐页更新表 |
+| `docs/COMPETITION.md` | v4.0 作品说明、评分口径对齐、演示脚本、评委问答、证据表、旧材料替换段落与旧 17 页 PPT 逐页更新表 |
 | `docs/COPY-AUDIT.md` | 文案与西语审校记录（问题、位置、处理结果） |
+| `docs/CREATIVE-TRACK.md` | 创意组作战手册：定位/8 板块/公平对比/工作流·KB·模型深潜/演示方案（本地优先+离线兜底）/Q&A/团队证据链/里程碑/市场与社会价值/工作台搭建 |
+| `docs/CREATIVE-DECK-COPY.md` | 18 页答辩 PPT 精确文案（眉题/主标题/金句/要点/关键数字/视觉/讲稿）+ 8 分钟压缩方案 + 占位清单 |
+| `docs/AI-WORKFLOW-KB-GUIDE.md` | 工作台 AI 工作流 + 知识库搭建指南：真实栈全景、30 分钟闭环、KB schema 与新增条目/审计规则示例、检索与强制召回、提示词 4.5 与确定性守卫、模型选择、评测与波动、换垂直复制、常见坑、可复跑命令与证据路径 |
 
-**仓库规模（最终提交）**：365 个受版本管理文件 = 363 个可部署文件 + `.gitignore` + `.nojekyll`；其中 316 个 MP3（4,580,496 B）、10 个字体文件、7 个图片 + `assets/img/README.md`、3 个图标、3 份 docs、6 个脚本等；可部署文件合计 6,511,584 B ≈ 6.21 MB；核心代码约 7,900 行（app.js 2,547、ai.js 660、kb.js 466、app.css 1,449、server 605、scripts 约 1,166 等）；不含 `node_modules`、日志与约 7.5 GB 的模型权重。
+**仓库规模（v4.0 发布验收时点）**：365 个受版本管理文件 = 363 个可部署文件 + `.gitignore` + `.nojekyll`；可部署文件合计 6,511,584 B ≈ 6.21 MB；其中 316 个 MP3（4,580,496 B）、10 个字体文件、7 个图片 + `assets/img/README.md`、3 个图标、3 份 docs、6 个脚本等；核心代码约 7,900 行（app.js 2,547、ai.js 660、kb.js 466、app.css 1,449、server 605、scripts 约 1,166 等）；不含 `node_modules`、日志与约 7.5 GB 的模型权重。**本轮新增创意组材料（`docs/CREATIVE-*`、`docs/AI-WORKFLOW-KB-GUIDE.md`、`deck/`、`demo.html`）后文件数会增加，以 deployer/site-qa 最终验收为准。**
 
 ---
 
@@ -281,7 +312,7 @@ llama.cpp llama-server（仅 127.0.0.1:11435）→ Qwen3-4B-Instruct-2507 F16 GG
 ## 10. 已知限制与诚实边界
 
 - **本地 AI 不是"开箱即用"到任何设备**：完整版需要一台装有 Node.js、llama.cpp 与约 7.5 GB Qwen 3-4B 模型的电脑（本机演示机已验证）；手机/平板只是浏览器，推理在电脑上。GitHub Pages 上的 Lucía 依赖演示桥在线，桥不可用时离线是预期行为；Funnel 不是 7×24 服务。
-- **4B 模型的能力边界**：小参数模型在复杂推理、长对话一致性、冷门事实与中文长文上会出错，输出也有抽样波动。**已观察到**：裸调（无案头/提示）会把 CIF 风险说成"越过船舷/到目的港"、把 FOB 译成"自由装卸"；产品链路（案头 + 系统提示 + 格式约束 + 审计）已修正这些问题，但仍有残余：最终运行 16/16，但 run1–5 多次 14/16（风格/完备性波动）；情景点评/建议句偶有主观措辞或张冠李戴；错误前提题偶尔不按检查器期望的字面纠正；中文名偶有省略。本项目的应对是"知识库 + 固定格式 + 规则审计 + 页脚提示"，不是保证不出错；重要决策以正式合同/教材为准。
+- **4B 模型的能力边界**：小参数模型在复杂推理、长对话一致性、冷门事实与中文长文上会出错，输出也有抽样波动。**已观察到**：裸调（无案头/提示）会把 CIF 风险说成"越过船舷/到目的港"、把 FOB 译成"自由装卸"；产品链路（案头 + 系统提示 + 格式约束 + 审计）已修正这些问题，但仍有残余：最终运行 16/16，但 run3–6 出现 12/16、14/16、14/16、16/16（风格/完备性波动）；情景点评/建议句偶有主观措辞或张冠李戴；错误前提题偶尔不按检查器期望的字面纠正；中文名偶有省略。本项目的应对是"知识库 + 固定格式 + 规则审计 + 页脚提示"，不是保证不出错；重要决策以正式合同/教材为准。
 - **4B 风格残余（独立 QA 记录）**：回答长度偶偏离 280–360 字目标（实测 149–268 字）、偶有无关例句（如把 Soy proveedor. 附在 FOB 回答后）、偶有“三者相同”未点名 CFR、第二轮买方回应偶忽略折扣问题；均非事实/安全错误，已记录于 QA 报告。
 - **审计是 6 条保守规则，宁可少报、不误报**：只覆盖 FOB 误写"自由装卸"、CIF/FOB 风险到目的港、越过船舷旧表述、CIF/FOB 卖方负责进口清关、cotización de precio；费用承担/出口报关类 3 条因易误伤正确表述被主动移除，由案头与提示词约束。没命中不代表回答正确；正确表述不会被误标。
 - **评测规模与独立性**：AI 评测是团队自建的 16 题固定题库，不是第三方评测；最终运行 16/16（run7），但 run3–6 为 12/16、14/16、14/16、16/16 且未过项不同（风格/检查器波动），结论只说明"在这些题上通过/未过"，不外推到所有问题。QA 对 AI 输出的风格类检查仍有残余（否定正则、中文名省略、须问句、离题建议措辞等），已在审校记录中如实列出。
@@ -302,6 +333,12 @@ llama.cpp llama-server（仅 127.0.0.1:11435）→ Qwen3-4B-Instruct-2507 F16 GG
 |---|---|
 | [`docs/COMPETITION.md`](docs/COMPETITION.md) | 作品说明与答辩手册：一句话/30 秒/3 分钟讲法、评分口径对齐、v3.1→v4.0 变更、2–3 分钟与 5–8 分钟现场演示脚本、评委问答、证据表、诚实边界、**旧策划书/旧 PPT 替换段落与逐页更新表** |
 | [`docs/COPY-AUDIT.md`](docs/COPY-AUDIT.md) | 文案与西语审校记录：审校范围、关键事实核对表、问题清单（文件:行 → 修正 → 状态）、未关闭事项与复跑命令 |
+| [`docs/CREATIVE-TRACK.md`](docs/CREATIVE-TRACK.md) | 创意组作战手册：为什么不是通用 AI 助手、8 大板块、公平对比、工作流/KB/模型深潜、3/5/8 分钟演示（本地优先+离线兜底）、10+ 评委问答、团队证据链、里程碑、市场/社会价值、**在当前工作台搭建 AI 工作流与知识库** |
+| [`docs/CREATIVE-DECK-COPY.md`](docs/CREATIVE-DECK-COPY.md) | 18 页答辩 PPT 精确文案（每页：眉题/主标题/副标题·金句/要点/关键数字/视觉/讲稿）+ 8 分钟压缩方案 + 占位符清单 |
+| [`docs/AI-WORKFLOW-KB-GUIDE.md`](docs/AI-WORKFLOW-KB-GUIDE.md) | 工作台 AI 工作流 + 知识库搭建指南（30 分钟闭环、KB schema、新增条目/审计规则示例、检索、提示词 4.5、模型选择、评测、换垂直、常见坑、命令与证据） |
+| [`demo.html`](demo.html) · [`deck/index.html`](deck/index.html) | 评委模式/现场演示入口；新答辩 PPT/PDF（`deck/西语教练-创意组答辩-v4.pptx` / `.pdf`）与 18 页源；说明见 `deck/README.md` |
+
+**仓库性质**：本仓库是**公开仓库（public）**，当前未附 LICENSE，因此不称"开源"；如需开源，由团队/指导教师决定并补充许可证。
 
 **旧版材料**（工作区 `output/chuangyishu-iyaic/`，未随仓库分发）：`创意组升级说明书.md`、`stage1/final_draft.md`、`stage3/项目创意计划书-…docx`、`deck/西语教练-创意组答辩.pptx` 为 v3.1 及更早存档，**未改动**；其中涉及 API Key / GLM / DeepSeek / 270 条 / 19 国的段落已由 `docs/COMPETITION.md` 第 8 节给出可直接粘贴的替换稿与逐页更新表。
 

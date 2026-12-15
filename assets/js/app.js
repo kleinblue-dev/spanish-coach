@@ -2158,11 +2158,12 @@
         '<div class="about-block"><h3>数据</h3><p>学习记录与陪练对话保存在本机浏览器 localStorage；陪练消息仅在推理时经代理转发（不写日志），无需登录；清空后不可恢复。分享即把链接发到微信 / QQ，或让对方扫码。</p></div>' +
       "</div>" +
       '<div class="guide-strip">' +
-        '<div class="guide-head"><div class="kicker"><span class="kicker-es">GUÍA DEL JURADO</span><span class="kicker-rule" aria-hidden="true"></span></div><h3 class="guide-title">作品导览 · 评审速览</h3><p class="guide-desc">三条路径，两分钟看完本地陪练、案头工作流与学习闭环。</p></div>' +
+        '<div class="guide-head"><div class="kicker"><span class="kicker-es">GUÍA DEL JURADO</span><span class="kicker-rule" aria-hidden="true"></span></div><h3 class="guide-title">作品导览 · 评审速览</h3><p class="guide-desc">现场答辩先走「评委模式」；再按需看本地陪练、案头工作流与学习闭环。</p></div>' +
         '<div class="guide-links">' +
-          '<a class="guide-link" href="?kb=1#/chat/trade"><span class="guide-link-no">01</span><span class="guide-link-body"><b>本地陪练演示</b><span>情景陪练 + 案头工作流（自动展开案头）</span><code>/?kb=1#/chat/trade</code></span>' + ico("arrow-right") + "</a>" +
-          '<a class="guide-link" href="#/chat/qa"><span class="guide-link-no">02</span><span class="guide-link-body"><b>学习答疑</b><span>经贸术语 / 语法 / 表达，先查案头再回答</span><code>#/chat/qa</code></span>' + ico("arrow-right") + "</a>" +
-          '<a class="guide-link" href="#/vocab"><span class="guide-link-no">03</span><span class="guide-link-body"><b>词册 · 情境 · 训练场</b><span>SM-2 闪卡、10 段情景、四种题型</span><code>#/vocab · #/scenes · #/drill</code></span>' + ico("arrow-right") + "</a>" +
+          '<a class="guide-link" href="demo.html"><span class="guide-link-no">01</span><span class="guide-link-body"><b>评委模式 · 3 分钟看懂 RUTA</b><span>现场演示路线、断网兜底、对比与证据（答辩入口）</span><code>demo.html</code></span>' + ico("arrow-right") + "</a>" +
+          '<a class="guide-link" href="?kb=1#/chat/trade"><span class="guide-link-no">02</span><span class="guide-link-body"><b>本地陪练演示</b><span>情景陪练 + 案头工作流（自动展开案头）</span><code>/?kb=1#/chat/trade</code></span>' + ico("arrow-right") + "</a>" +
+          '<a class="guide-link" href="#/chat/qa"><span class="guide-link-no">03</span><span class="guide-link-body"><b>学习答疑</b><span>经贸术语 / 语法 / 表达，先查案头再回答</span><code>#/chat/qa</code></span>' + ico("arrow-right") + "</a>" +
+          '<a class="guide-link" href="#/vocab"><span class="guide-link-no">04</span><span class="guide-link-body"><b>词册 · 情境 · 训练场</b><span>SM-2 闪卡、10 段情景、四种题型</span><code>#/vocab · #/scenes · #/drill</code></span>' + ico("arrow-right") + "</a>" +
         "</div>" +
       "</div>" +
       '<div class="about-actions"><button class="danger-btn" type="button" data-action="reset">' + ico("trash") + " 清空学习数据</button></div>" +
