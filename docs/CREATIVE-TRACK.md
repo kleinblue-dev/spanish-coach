@@ -452,6 +452,7 @@ curl -X POST http://127.0.0.1:8090/api/chat -H "Content-Type: application/json" 
 | `docs/COPY-AUDIT.md` | 文案/西语/事实审校记录 |
 | `docs/AI-WORKFLOW-KB-GUIDE.md` | 在工作台搭 AI 工作流与知识库（全景/30 分钟/KB/提示词/模型/评测/换垂直/坑/命令） |
 | `deck/西语教练-创意组答辩-v4.pptx` / `.pdf` | 18 页 RUTA 答辩 PPT / PDF（源 `deck/index.html`；`deck/README.md` 说明重建） |
+| `docs/SPEECH-10MIN.md` · `docs/QA-DEFENSE.md` · `docs/SPEECH-CUE-CARD.md` | 演讲版（比赛现场）：17 页演讲 deck 的 10 分钟逐字稿（17 节、2,467 字、≈8:34–9:05，留 55 秒缓冲）、现场答疑 26 问、一页提词卡；配套 `deck/西语教练-创意组演讲版-v4.pptx` / `.pdf`（源 `deck/speech.html`） |
 | `demo.html` | 评委模式/现场演示入口（3 分钟路线/对比/工作流/证据/兜底） |
 | `文档`（本地/Funnel/Pages） | `/docs/**`、`/deck/**`、`/demo.html` 可直接访问；源码/脚本/package/README 404 |
 

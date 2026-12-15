@@ -21,11 +21,14 @@
 | 创意组作战手册（8 大板块、公平对比、演示方案、Q&A、团队、市场、工作台搭建） | [`docs/CREATIVE-TRACK.md`](docs/CREATIVE-TRACK.md) |
 | 18 页答辩 PPT 精确文案 + 讲稿（每页字段化） | [`docs/CREATIVE-DECK-COPY.md`](docs/CREATIVE-DECK-COPY.md) |
 | 新答辩 PPT / PDF（RUTA 18 页） | [`deck/西语教练-创意组答辩-v4.pptx`](deck/西语教练-创意组答辩-v4.pptx) · [`deck/西语教练-创意组答辩-v4.pdf`](deck/西语教练-创意组答辩-v4.pdf) · 源 [`deck/index.html`](deck/index.html) |
+| **演讲版（比赛现场）**：17 页演讲 PPT/PDF + 10 分钟逐字稿 + 答辩答疑 + 提词卡 | [`deck/西语教练-创意组演讲版-v4.pptx`](deck/西语教练-创意组演讲版-v4.pptx) · [`.pdf`](deck/西语教练-创意组演讲版-v4.pdf) · 源 [`deck/speech.html`](deck/speech.html) ｜ 逐字稿 [`docs/SPEECH-10MIN.md`](docs/SPEECH-10MIN.md)（2,467 字，≈8:34–9:05）· 答疑 [`docs/QA-DEFENSE.md`](docs/QA-DEFENSE.md)（26 问）· 提词卡 [`docs/SPEECH-CUE-CARD.md`](docs/SPEECH-CUE-CARD.md) |
 | 评委模式 / 现场演示入口（3 分钟路线） | [`demo.html`](demo.html) · 二维码 `assets/demo-qr.png`（`npm run qr:demo`） |
 | 在工作台搭 AI 工作流与知识库（30 分钟闭环 / KB 扩展 / 换垂直） | [`docs/AI-WORKFLOW-KB-GUIDE.md`](docs/AI-WORKFLOW-KB-GUIDE.md) |
 | 案头体检 | `npm run kb:lint`（→ `KB OK: 76 entries, 6 audit rules, 0 errors, 0 warnings`） |
 | 证据与旧材料替换（旧策划书/旧 PPT/升级说明书） | [`docs/COMPETITION.md`](docs/COMPETITION.md)（§6 证据表 · §8 替换包）· [`docs/COPY-AUDIT.md`](docs/COPY-AUDIT.md) |
 | 在线入口 | Pages https://kleinblue-dev.github.io/spanish-coach/ · Funnel https://node-1.tail86111e.ts.net:8443/ · 本机 http://127.0.0.1:8090/ |
+
+> **演讲版（比赛现场）**：17 页 = 18 页答辩版去掉「17 里程碑与下一步」后重排；逐字稿 2,467 字（4.8 字/秒 ≈ 8:34，加点击与停顿约 9:00–9:15，9:05 收尾，留 55 秒缓冲到 10:00），17 节与演讲 deck 一一对应；答疑手册（26 问）与提词卡同口径（**run3–7 = 11/14/14/16/16，最终 run7 16/16**；**363/363 = v4.0 发布验收（commit 0dfbd5a）**；公开仓库、未附 LICENSE，不称“开源”）。
 
 > 演示材料（`demo.html`、`/docs/**`、`/deck/**`）在本机/Funnel 由白名单直接提供，Pages 上同样可访问；源码、脚本、`package.json` 与 `README` 在本地/Funnel 仍 404。仓库是**公开仓库（public）**，当前未附 LICENSE，故不称"开源"；如需开源由团队/指导教师决定并补许可证。
 
@@ -337,6 +340,7 @@ llama.cpp llama-server（仅 127.0.0.1:11435）→ Qwen3-4B-Instruct-2507 F16 GG
 | [`docs/CREATIVE-DECK-COPY.md`](docs/CREATIVE-DECK-COPY.md) | 18 页答辩 PPT 精确文案（每页：眉题/主标题/副标题·金句/要点/关键数字/视觉/讲稿）+ 8 分钟压缩方案 + 占位符清单 |
 | [`docs/AI-WORKFLOW-KB-GUIDE.md`](docs/AI-WORKFLOW-KB-GUIDE.md) | 工作台 AI 工作流 + 知识库搭建指南（30 分钟闭环、KB schema、新增条目/审计规则示例、检索、提示词 4.5、模型选择、评测、换垂直、常见坑、命令与证据） |
 | [`demo.html`](demo.html) · [`deck/index.html`](deck/index.html) | 评委模式/现场演示入口；新答辩 PPT/PDF（`deck/西语教练-创意组答辩-v4.pptx` / `.pdf`）与 18 页源；说明见 `deck/README.md` |
+| [`docs/SPEECH-10MIN.md`](docs/SPEECH-10MIN.md) · [`docs/QA-DEFENSE.md`](docs/QA-DEFENSE.md) · [`docs/SPEECH-CUE-CARD.md`](docs/SPEECH-CUE-CARD.md) | 演讲版三件套：10 分钟逐字稿（17 节、2,467 字、≈8:34–9:05，留 55 秒缓冲）、现场答疑手册（26 问）、一页提词卡；配套 [`deck/西语教练-创意组演讲版-v4.pptx`](deck/西语教练-创意组演讲版-v4.pptx) / [`.pdf`](deck/西语教练-创意组演讲版-v4.pdf)（17 页）与源 [`deck/speech.html`](deck/speech.html) |
 
 **仓库性质**：本仓库是**公开仓库（public）**，当前未附 LICENSE，因此不称"开源"；如需开源，由团队/指导教师决定并补充许可证。
 
