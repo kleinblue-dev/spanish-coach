@@ -1,12 +1,19 @@
 {
   "name": "spanish-coach",
-  "version": "1.0.0",
+  "version": "4.0.0",
   "private": true,
   "type": "module",
-  "description": "西语教练 · 手机端西语学习网站（零框架前端 + 本地静态服务器）",
+  "description": "西语教练 · RUTA 西语行纪：本地 Qwen 3-4B 陪练的西班牙语学习手账（零框架前端 + 本地 Node 代理，零 API Key）",
   "scripts": {
     "start": "node server.mjs",
-    "qr": "node scripts/make-qr.mjs"
+    "start:full": "node scripts/start-app.mjs --no-open",
+    "ai:start": "node scripts/local-ai.mjs start",
+    "ai:stop": "node scripts/local-ai.mjs stop",
+    "ai:restart": "node scripts/local-ai.mjs restart",
+    "ai:status": "node scripts/local-ai.mjs status",
+    "eval:ai": "node scripts/eval-ai.mjs",
+    "qr": "node scripts/make-qr.mjs",
+    "validate": "node scripts/validate-data.cjs"
   },
   "dependencies": {
     "qrcode": "^1.5.4"

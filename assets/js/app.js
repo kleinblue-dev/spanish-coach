@@ -505,7 +505,7 @@
     var html = '<div class="page page-today">';
     html += '<section class="cover" aria-labelledby="coverTitle">' +
       '<div class="cover-main">' +
-        '<div class="cover-kicker"><span class="kicker-num">01</span><span class="kicker-es">HOY · ITINERARIO</span><span class="kicker-rule" aria-hidden="true"></span><span class="cover-date">' + esc(esDateLong()) + "</span></div>" +
+        '<div class="cover-kicker"><span class="kicker-num">01</span><span class="kicker-es">HOY · ITINERARIO</span><span class="kicker-rule" aria-hidden="true"></span><span class="cover-date">De Madrid a Shanghái</span></div>' +
         '<p class="cover-greet">' + esc(greetingEs()) + ", viajero.</p>" +
         '<h1 class="cover-title" id="coverTitle">Hoy, <em>una parada más.</em></h1>' +
         '<p class="cover-zh">今天，再走一站。</p>' +
@@ -1471,6 +1471,7 @@
     draft: "",
     pendingScroll: false,
     focusInput: false,
+    auditDemo: null,
     ai: { state: "checking", online: false, label: AI_DEFAULT_LABEL, model: "qwen3-4b-es", engine: "llama.cpp", checkedAt: 0 }
   };
 
@@ -1615,6 +1616,30 @@
       }).join("") + "</ol></div>";
   }
 
+  var KB_AUDIT_SAMPLE = "FOB 就是自由装卸。CIF 的风险在目的港转移。风险在货物越过船舷时转移。";
+
+  function kbAuditSample() {
+    var ai = window.ES_AI, KB = window.ES_KB;
+    try { if (ai && typeof ai.audit === "function") return ai.audit(KB_AUDIT_SAMPLE) || []; } catch (e) {}
+    try { if (KB && typeof KB.audit === "function") return KB.audit(KB_AUDIT_SAMPLE) || []; } catch (e2) {}
+    return [];
+  }
+
+  function kbDemoHtml() {
+    var has = chatState.auditDemo !== null && chatState.auditDemo !== undefined;
+    var html = '<div class="kb-demo">' +
+      '<div class="kb-demo-head"><span class="kicker-es">MUESTRA DE AUDITORÍA</span><span class="kb-demo-title">校对规则演示（固定样例 · 非模型生成）</span>' +
+        '<button class="btn btn-outline btn-sm kb-demo-btn" type="button" data-action="kb-audit-demo">' + (has ? "收起示例" : "试跑校对") + "</button></div>" +
+      '<p class="kb-demo-note">固定样例、不调用模型：用一段错译跑一遍术语 / 事实审计，看「校对注记」如何标出错误说法；模型若说错，同一规则会标在回复下。</p>';
+    if (has) {
+      var issues = chatState.auditDemo || [];
+      html += '<p class="kb-demo-sample">' + esc(KB_AUDIT_SAMPLE) + "</p>";
+      html += issues.length ? auditHtml(issues) : '<p class="kb-demo-note">这段样例没有命中当前审计规则。</p>';
+    }
+    html += "</div>";
+    return html;
+  }
+
   function kbPanelHtml() {
     var total = kbTotal();
     var hits = chatState.kb || [];
@@ -1628,6 +1653,7 @@
       html += '<div class="kb-body" id="kbBody">' +
         '<div class="kb-hits" id="kbList">' + kbHitsHtml(hits) + "</div>" +
         kbFlowHtml() +
+        kbDemoHtml() +
       "</div>";
     }
     html += "</section>";
@@ -1677,7 +1703,12 @@
     (m.segs || []).forEach(function (s) {
       var label = s.label || "";
       if (label === "回应") {
-        html += '<div class="chat-es"><span class="chat-es-text es">' + esc(s.text) + "</span>" + speakBtn(s.text, "chat-say", "朗读 Lucía 的回应") + "</div>";
+        var isCjk = /[\u4e00-\u9fff]/.test(s.text);
+        if (chatState.mode === "qa") {
+          html += '<div class="chat-es chat-es-qa"><span class="chat-es-text">' + esc(s.text) + "</span>" + (isCjk ? "" : speakBtn(s.text, "chat-say", "朗读 Lucía 的回应")) + "</div>";
+        } else {
+          html += '<div class="chat-es"><span class="chat-es-text es">' + esc(s.text) + "</span>" + speakBtn(s.text, "chat-say", "朗读 Lucía 的回应") + "</div>";
+        }
       } else if (label === "中文" || label === "例句") {
         html += '<div class="chat-zh"><span class="chat-label">' + esc(label) + '</span><span class="chat-zh-text' + (label === "例句" ? " es" : "") + '">' + esc(s.text) + "</span></div>";
       } else if (label === "点评" || label === "提示") {
@@ -1832,8 +1863,8 @@
     } else {
       chatState.mode = "scene";
       chatState.sceneId = (param && SCENE_MAP[param]) ? param : "trade";
-      if (param && param !== "qa" && !SCENE_MAP[param]) {
-        try { history.replaceState(null, "", "#/chat/trade"); } catch (e) {}
+      if (!param || !SCENE_MAP[param]) {
+        try { history.replaceState(null, "", "#/chat/" + chatState.sceneId); } catch (e) {}
       }
     }
     if (/[?&]kb=1/.test(location.search)) chatState.kbOpen = true;
@@ -1851,7 +1882,7 @@
     chatState.draft = "";
     chatState.pendingScroll = false;
     renderChat();
-    refreshAiStatus();
+    refreshAiStatus(true);
   };
 
   function sendChat(text) {
@@ -1866,6 +1897,7 @@
   function runAsk(text) {
     if (chatState.busy) return;
     var thread = currentThread();
+    var askKey = threadKey();
     var mode = chatState.mode;
     var scene = mode === "scene" ? chatScene() : null;
     var prior = thread.slice(0, Math.max(0, thread.length - 1)).filter(function (m) {
@@ -1882,8 +1914,10 @@
       chatState.busy = false;
       chatState.ai = Object.assign({}, chatState.ai, { state: "offline", online: false, checkedAt: Date.now() });
       thread.push({ role: "ai", error: "本地陪练未连接：当前页面没有加载 ai.js。请在本机运行 node server.mjs 或「启动西语教练」，再点重试。", retryText: text });
-      chatState.pendingScroll = true;
-      renderChat({ keepScroll: true });
+      if (current.route === "chat" && threadKey() === askKey) {
+        chatState.pendingScroll = true;
+        renderChat({ keepScroll: true });
+      }
       return;
     }
     var gotHits = false;
@@ -1918,14 +1952,18 @@
         thread.push({ role: "ai", error: errText, retryText: text });
         if (res.code === "AI_OFFLINE") chatState.ai = Object.assign({}, chatState.ai, { state: "offline", online: false, checkedAt: Date.now() });
       }
-      chatState.pendingScroll = true;
-      renderChat({ keepScroll: true });
+      if (current.route === "chat" && threadKey() === askKey) {
+        chatState.pendingScroll = true;
+        renderChat({ keepScroll: true });
+      }
       paintAiStatus();
     }).catch(function () {
       chatState.busy = false;
       thread.push({ role: "ai", error: "本地陪练暂时没有回应，请稍后重试。", retryText: text });
-      chatState.pendingScroll = true;
-      renderChat({ keepScroll: true });
+      if (current.route === "chat" && threadKey() === askKey) {
+        chatState.pendingScroll = true;
+        renderChat({ keepScroll: true });
+      }
     });
   }
 
@@ -2304,6 +2342,14 @@
       }
       case "chat-scene": nav("chat", target.getAttribute("data-id") || "trade"); break;
       case "chat-clear": clearChat(); break;
+      case "kb-audit-demo": {
+        chatState.auditDemo = chatState.auditDemo ? null : kbAuditSample();
+        chatState.pendingScroll = false;
+        renderChat({ keepScroll: true });
+        if (chatState.auditDemo && chatState.auditDemo.length) toast("已用固定样例跑完审计：命中 " + chatState.auditDemo.length + " 条");
+        else if (chatState.auditDemo) toast("这段样例没有命中审计规则");
+        break;
+      }
       case "chat-retry": retryChat(); break;
       case "toggle-kb": {
         chatState.kbOpen = !chatState.kbOpen;
@@ -2477,6 +2523,10 @@
     var bar = $("#appbar");
     if (bar) bar.classList.toggle("scrolled", window.scrollY > 6);
   }, { passive: true });
+
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && current.route === "chat") refreshAiStatus(true);
+  });
 
   window.addEventListener("hashchange", render);
   document.addEventListener("tts-ready", function () {

@@ -1,37 +1,17 @@
-﻿# 西语教练 · 一键启动（幂等：已在跑就直接打开浏览器）
+﻿# 西语教练 · 一键启动（幂等：本地 Qwen 未运行则拉起；Node 服务未运行则后台启动；然后打开浏览器）
+# 说明：实际编排在 scripts/start-app.mjs（Node spawn）。不使用 Start-Process，
+#       以规避 Windows 上环境变量存在大小写重复键（如 NO_PROXY / no_proxy）时 Start-Process 报错的问题。
+# 用法：powershell -NoProfile -ExecutionPolicy Bypass -File .\启动西语教练.ps1 [-NoOpen] [-NoAi]
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
-$port = 8090
-$url = "http://127.0.0.1:$port/"
-
-function Test-Running {
-  try { $r = Invoke-WebRequest -Uri "http://127.0.0.1:$port/api/health" -UseBasicParsing -TimeoutSec 2; return $r.StatusCode -eq 200 }
-  catch { return $false }
-}
-
-if (-not (Test-Running)) {
-  Write-Host "启动西语教练服务器 (端口 $port) ..." -ForegroundColor Yellow
-  $logOut = Join-Path $root "server.log"
-  $logErr = Join-Path $root "server.err.log"
-  Start-Process -FilePath "node" -ArgumentList "server.mjs" -WorkingDirectory $root -WindowStyle Hidden -RedirectStandardOutput $logOut -RedirectStandardError $logErr
-  for ($i = 0; $i -lt 20; $i++) {
-    Start-Sleep -Milliseconds 300
-    if (Test-Running) { break }
+Set-Location $root
+$nodeArgs = @((Join-Path $root "scripts\start-app.mjs"))
+foreach ($a in $args) {
+  switch ($a) {
+    "-NoOpen" { $nodeArgs += "--no-open" }
+    "-NoAi"   { $nodeArgs += "--no-ai" }
+    default   { $nodeArgs += $a }
   }
 }
-
-if (Test-Running) {
-  Write-Host ""
-  Write-Host "  西语教练已就绪：" -ForegroundColor Green
-  Write-Host "  电脑打开   $url"
-  try {
-    $info = Invoke-RestMethod -Uri "http://127.0.0.1:$port/api/health" -TimeoutSec 3
-    foreach ($u in $info.urls) { Write-Host ("  手机打开   " + $u.url + "   [" + $u.label + "]") }
-  } catch {}
-  Write-Host ""
-  Start-Process $url
-} else {
-  Write-Host "启动失败。请确认已安装 Node.js，然后在此目录运行：node server.mjs" -ForegroundColor Red
-  Write-Host "日志：$root\server.err.log"
-  Read-Host "按回车退出"
-}
+& node @nodeArgs
+exit $LASTEXITCODE

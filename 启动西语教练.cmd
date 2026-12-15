@@ -1,4 +1,10 @@
-﻿@echo off
+@echo off
 chcp 65001 >nul
 cd /d "%~dp0"
-powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0启动西语教练.ps1"
+title Spanish Coach - RUTA
+node "%~dp0scripts\start-app.mjs" %*
+if errorlevel 1 (
+  echo.
+  echo Startup failed. Install Node.js 18+ or run in this folder: node server.mjs
+  pause
+)

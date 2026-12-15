@@ -103,14 +103,14 @@
     { id: "c-es", cat: "country", zh: "西班牙 · 橄榄油与火腿", es: "España — aceite de oliva y jamón", note: "西班牙对华出口的明星品类；同时是中国新能源车企进入欧洲的桥头堡。", tags: ["西班牙", "橄榄油", "火腿"], pri: 1 },
 
     /* ===== 纠错规则 ===== */
-    { id: "r-serestar", cat: "rule", zh: "ser 与 estar 的选择", es: "Es proveedor. / Está en la aduana.", note: "身份、职业、本质用 ser；位置、状态、临时情况用 estar。初学者最高频错误。", tags: ["语法", "ser", "estar", "纠错"], pri: 3 },
+    { id: "r-serestar", cat: "rule", zh: "ser 与 estar 的选择", es: "Soy proveedor. / Estoy en la aduana.", note: "身份、职业、本质、国籍用 ser（Soy proveedor. 我是供应商。）；位置、状态、临时情况用 estar（Estoy en la aduana. 我在海关。）。例句与中文翻译的人称必须一致；初学者最高频错误。", tags: ["语法", "ser", "estar", "纠错"], pri: 3 },
     { id: "r-gender", cat: "rule", zh: "名词阴阳性与冠词", es: "el contenedor / la factura / el problema", note: "背词必须连冠词一起背；-a 多为阴性但 el problema、el día 是例外。", tags: ["语法", "冠词", "纠错"], pri: 3 },
     { id: "r-usted", cat: "rule", zh: "商务场合用 usted", es: "¿Podría enviarnos...? / ¿Puede enviarnos...?", note: "与客户、海关、货代沟通默认 usted 敬语；tú 仅用于熟人或同事。", tags: ["语用", "敬语", "纠错"], pri: 3 },
     { id: "r-number", cat: "rule", zh: "数字与金额读法", es: "mil quinientos dólares / un tres por ciento", note: "千位用 mil，百位 ciento/cien；金额常说 dos mil quinientos dólares，避免逐位念。", tags: ["数字", "价格", "纠错"], pri: 2 },
     { id: "r-question", cat: "rule", zh: "疑问句双问号", es: "¿Cuál es el plazo de entrega?", note: "西语疑问句必须有倒问号 ¿ 与正问号 ?，写作与邮件中缺失会显得不专业。", tags: ["书写", "标点", "纠错"], pri: 2 },
     { id: "r-seseo", cat: "rule", zh: "seseo 发音差异", es: "cerveza → [seˈβesa]（拉美）", note: "拉美把 z、ce/ci 读作 [s]，西班牙本土读 [θ]；听懂一种即可迁移。", tags: ["发音", "口语", "纠错"], pri: 1 },
     { id: "r-calque", cat: "rule", zh: "避免中文直译", es: "¿Me puede cotizar? / ¿Cuánto cuesta?", note: "不要说 Quiero cotización（我要报价），西语习惯用问句请求；价格用 ¿Cuánto cuesta?。", tags: ["语用", "纠错", "直译"], pri: 3 },
-    { id: "r-plural", cat: "rule", zh: "复数与数量表达", es: "cinco contenedores / dos muestras / cafés", note: "数词后名词用复数；量词不省略，un contenedor de 20 pies（20 尺柜）。以元音结尾加 -s：café → cafés（ca-FÉ，重音在 é；加 -s 后重音仍在 é、发音不变）、sofá → sofás、menú → menús；以辅音结尾加 -es：papel → papeles、flor → flores；以 z 结尾改 -ces：lápiz → lápices。", tags: ["语法", "数量", "复数", "cafe", "纠错"], pri: 2 }
+    { id: "r-plural", cat: "rule", zh: "复数与数量表达", es: "cinco contenedores / dos muestras / cafés", note: "数词后名词用复数；量词不省略，un contenedor de 20 pies（20 尺柜）。以元音结尾加 -s：café → cafés（ca-FÉ，重音在 é；加 -s 后重音仍在 é、在最后一个音节，发音不变；正确写法 cafés，常见错误是写成 cafes 漏掉重音）、sofá → sofás、menú → menús；以辅音结尾加 -es：papel → papeles、flor → flores；以 z 结尾改 -ces：lápiz → lápices。", tags: ["语法", "数量", "复数", "cafe", "纠错"], pri: 2 }
   ];
   /* ---------------- 文本归一化与分词 ---------------- */
   function norm(s) {
@@ -319,11 +319,14 @@
       note: "“到岸价”只说明费用，不代表风险到岸；这是 CIF 最易被误解的一点。",
       test: function (c) {
         if (META_GUARD.test(c)) return false;
+        /* “费用/运费/保险”语境中的“目的港/到岸”不是风险断言（如 “CIF 由卖方承担至目的港的运费与保险”），不报 */
+        if (/(风险承担|风险与费用|费用与风险|风险点)/.test(c)) return false;
+        if (/(至|到|在|抵)?目的港的?(运费|保险|费用|成本)/.test(c)) return false;
         if (!/(cif|到岸价|成本加保险费加运费|成本加运费加保险)/.test(c)) return false;
         if (!/(风险|riesgo)/.test(c)) return false;
         if (!/(目的港|目的地|destino|到岸|到港)/.test(c)) return false;
         if (/(装运港|embarque|origen|不等于|不代表|不意味着|只说明|只表示|仅说明|不改变|不是|并非|而非|而不是|不在|不转移|不延|不到|没有到|不承担|错|不对|误|×|\bno\b)/.test(c)) return false;
-        return /(风险|riesgo)[^。；\n]{0,30}(目的港|目的地|destino|到岸|到港)/.test(c) ||
+        return /(风险|riesgo)[^。；\n]{0,14}(目的港|目的地|destino|到岸|到港)/.test(c) ||
                /(目的港|目的地|destino)[^。；\n]{0,18}(风险|riesgo)/.test(c);
       }
     },
@@ -333,42 +336,15 @@
       note: "FOB 与 CIF 的风险转移点相同，都在装运港装上船时。",
       test: function (c) {
         if (META_GUARD.test(c)) return false;
+        /* “费用/运费/保险”语境中的“目的港/到岸”不是风险断言（如 “FOB 由买方承担海运费与保险，CIF 由卖方承担至目的港的运费与保险”），不报 */
+        if (/(风险承担|风险与费用|费用与风险|风险点)/.test(c)) return false;
+        if (/(至|到|在|抵)?目的港的?(运费|保险|费用|成本)/.test(c)) return false;
         if (!/(fob|离岸价)/.test(c)) return false;
         if (!/(风险|riesgo)/.test(c)) return false;
         if (!/(目的港|目的地|destino|到岸|到港)/.test(c)) return false;
         if (/(装运港|embarque|origen|不等于|不代表|不意味着|只说明|只表示|仅说明|不改变|不是|并非|而非|而不是|不在|不转移|不延|不到|没有到|不承担|错|不对|误|×|\bno\b)/.test(c)) return false;
-        return /(风险|riesgo)[^。；\n]{0,30}(目的港|目的地|destino|到岸|到港)/.test(c) ||
+        return /(风险|riesgo)[^。；\n]{0,14}(目的港|目的地|destino|到岸|到港)/.test(c) ||
                /(目的港|目的地|destino)[^。；\n]{0,18}(风险|riesgo)/.test(c);
-      }
-    },
-    {
-      id: "a-fob-seller-freight", kind: "fact", zh: "FOB 费用承担",
-      wrong: "FOB 卖方承担海运费/保险", right: "FOB 下海运费与保险由买方承担；卖方负责出口报关并把货物装上船",
-      note: "FOB 卖方只承担装运港装船前的费用与出口报关；海运费与保险归买方。",
-      test: function (c) {
-        if (META_GUARD.test(c)) return false;
-        if (!/(fob|离岸价)/.test(c)) return false;
-        if (!/(卖方|vendedor)/.test(c)) return false;
-        if (!/(海运费|运费|保险|flete|seguro)/.test(c)) return false;
-        if (/(买方|comprador)/.test(c)) return false;
-        if (/(不承担|不负责|不支付|不由|无需|无须|不用|不必|不需要|不等于|不代表|不意味着|不包含|不包括|不是|并非|而非|而不是|错|不对|误|×)/.test(c)) return false;
-        if (!/(承担|负责|支付|负担|paga|corre|asume)/.test(c)) return false;
-        if (/(出口报关|出口清关|出口手续)/.test(c) && !/(海运费|运费|保险)/.test(c.replace(/出口报关|出口清关|出口手续/g, ""))) return false;
-        return /(卖方|vendedor)[^。；\n]{0,12}(承担|负责|支付|负担|paga|corre|asume)[^。；\n]{0,18}(海运费|运费|保险|flete|seguro)/.test(c);
-      }
-    },
-    {
-      id: "a-cif-seller-no-freight", kind: "fact", zh: "CIF 费用承担",
-      wrong: "CIF 卖方不承担运费/保险", right: "CIF 卖方承担至目的港的运费与保险（CIF = 成本 + 保险费 + 运费）",
-      note: "CIF 卖方多承担的是至目的港的运费与保险；风险仍只在装运港装上船前由卖方承担。",
-      test: function (c) {
-        if (META_GUARD.test(c)) return false;
-        if (!/(cif|到岸价)/.test(c)) return false;
-        if (!/(卖方|vendedor)/.test(c)) return false;
-        if (!/(海运费|运费|保险|flete|seguro)/.test(c)) return false;
-        if (/(买方|comprador|不等于|不代表|不意味着|不包含|不包括|不涉及|错|不对|误|×)/.test(c)) return false;
-        return /(卖方|vendedor)[^。；\n]{0,10}(不|不用|无需|无须|不必|不负责|不承担|不支付)[^。；\n]{0,6}(承担|负责|支付|投保|购买|买)?[^。；\n]{0,10}(海运费|运费|保险|flete|seguro)/.test(c) ||
-               /(海运费|运费|保险)[^。；\n]{0,8}(不由卖方|不是卖方|无需卖方)/.test(c);
       }
     },
     {
@@ -382,19 +358,6 @@
         return true;
       }
     },    {
-      id: "a-fob-buyer-export", kind: "fact", zh: "FOB 出口报关",
-      wrong: "FOB 买方负责出口报关", right: "FOB 下出口报关由卖方办理，进口清关由买方办理",
-      note: "卖方负责出口报关；买方负责进口清关与进口关税。",
-      test: function (c) {
-        if (META_GUARD.test(c)) return false;
-        if (!/(fob|离岸价)/.test(c)) return false;
-        if (!/(买方|comprador)/.test(c)) return false;
-        if (!/(出口报关|出口清关|出口手续|exportaci)/.test(c)) return false;
-        if (/(进口|importaci|无需|无须|不用|不必|不需要|不办理|不负责|不承担|不支付|不等于|不代表|不意味着|不是|并非|而非|而不是|不由|错|不对|误|×)/.test(c)) return false;
-        return /(买方|comprador)[^。；\n]{0,10}(负责|办理|承担|支付|paga|corre|hace)[^。；\n]{0,14}(出口报关|出口清关|出口手续|exportaci)/.test(c);
-      }
-    },
-    {
       id: "a-cif-seller-import", kind: "fact", zh: "CIF/FOB 进口清关",
       wrong: "CIF/FOB 卖方负责进口清关", right: "CIF/FOB/CFR 下进口清关由买方办理；只有 DDP 才由卖方负责进口清关",
       note: "CIF 卖方负责的是出口报关与至目的港的运费、保险，不负责进口清关。",
