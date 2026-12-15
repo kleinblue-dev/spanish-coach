@@ -376,10 +376,10 @@
     <p class="lead">评测、独立 QA、独立线上验收，三层证据都能复跑。</p>
     <div class="ev-grid">
       <div class="ev-nums">
-        <div class="ev-cell"><b>16<em>/16</em></b><span>本地 AI 固定题库（真实链路）</span><small>QA 14/14 · 情景 2/2；run3–6：12/16 → 14/16 → 14/16 → 16/16</small></div>
+        <div class="ev-cell"><b>16<em>/16</em></b><span>本地 AI 固定题库（真实链路）</span><small>QA 14/14 · 情景 2/2；run3–6：11/16 → 14/16 → 14/16 → 16/16</small></div>
         <div class="ev-cell"><b>6<em>/6</em></b><span>检索单元</span><small>BM25 + 别名 / 场景加权 + 术语对强制召回</small></div>
         <div class="ev-cell"><b>9<em>/9</em> · 30<em>/30</em></b><span>审计错句命中 + 正确句零误报</span><small>固定样例 3/3；9/9 错句命中、30/30 正确句零误报</small></div>
-        <div class="ev-cell"><b>14<em>/14</em></b><span>独立 QA 流程</span><small>231/231 检查；含离线 / 错误重试</small></div>
+        <div class="ev-cell"><b>14<em>/14</em></b><span>独立 QA 流程</span><small>234/234 检查；含离线 / 错误重试</small></div>
         <div class="ev-cell"><b>51<em> 次</em></b><span>视觉运行 · 0 问题</span><small>17 路由 × 1440/390/320：0 溢出 / 0 控制台错误 / 0 外部请求 / 0 破图</small></div>
         <div class="ev-cell"><b>363<em>/363</em></b><span>v4.0 发布验收 · 可部署文件</span><small>live == local；Funnel / CORS / 源码 404 / evil 403 实测</small></div>
         <div class="ev-cell"><b>1.69<em>s</em></b><span>单轮中位延迟</span><small>p95 4.11 s（本机 Qwen 3-4B · 真实链路）</small></div>
@@ -387,7 +387,7 @@
       </div>
       <div class="ev-side">
         <div class="honest"><b>诚实边界 · 也写在这里</b>
-          <p>· run3–6 为 12/16、14/16、14/16、16/16（4B 抽样 / 检查器波动）；最终 run7 为 16/16。</p>
+          <p>· run3–6 为 11/16、14/16、14/16、16/16（4B 抽样 / 检查器波动）；最终 run7 为 16/16。</p>
           <p>· 4B 风格残余：回答 149–268 字 vs 280–360 目标、偶有无关例句、「三者相同」未点名 CFR、买方第二轮偶忽略折扣。</p>
           <p>· 79 例语音评分是 v3.1 的算法证据，v4 未重跑；评测为团队自建固定题库，非第三方复评；学习效果未做对照实验。</p>
           <p>· 不承诺 100% 准确；重要决策以正式合同 / 教材为准。</p>
@@ -485,7 +485,7 @@
       </div>
     </div>
     <div class="adv-row"><b>指导教师 ＿＿＿</b><p>学术指导、内容与合规把关、答辩指导；西语与经贸内容逐条终审留痕。</p><span class="tag olivo">内容终审</span></div>
-    <div class="chain-line"><span class="cl-k">证据链</span><span class="ch">内容审校</span><i></i><span class="ch">独立 QA</span><i></i><span class="ch">AI 评测 16/16</span><i></i><span class="ch">独立线上验收 363/363</span><i></i><span class="ch">公开仓库与提交记录</span></div>
+    <div class="chain-line"><span class="cl-k">证据链</span><span class="ch">内容审校</span><i></i><span class="ch">独立 QA</span><i></i><span class="ch">AI 评测 16/16</span><i></i><span class="ch">v4.0 发布验收 363/363</span><i></i><span class="ch">公开仓库与提交记录</span></div>
     <div class="team-note"><span><b>公开仓库</b>（public，当前未附 LICENSE，不称「开源」）· 审校记录 <code>docs/COPY-AUDIT.md</code> · 旧材料替换稿在 <code>docs/COMPETITION.md</code>。</span><span><b>AI 工具</b>只用于草稿 / 检索 / 代码辅助；进入产品的内容均经人工审校、脚本校验或独立测试。</span></div>
   </div>
   <div class="s-foot"><span>西语教练 · RUTA 西语行纪 · 创意组答辩 v4.0</span><span class="s-pn"><b>16</b> / 18</span></div>
@@ -503,7 +503,7 @@
       <div class="tl-item"><div class="tl-date">M3 · 2026.12</div><div class="tl-name">知识库工作流<span class="tag olivo">已完成</span></div><div class="tl-text">76 案头 / 五步工作流 / 6 条审计规则 / 固定样例审计演示 / 760+ 处验证记录</div></div>
       <div class="tl-item"><div class="tl-date">M4 · 2026.12</div><div class="tl-name">v4.0「RUTA」<span class="tag olivo">已完成</span></div><div class="tl-text"><b>本地 Qwen 3-4B + 零 API Key</b> · 手账编辑设计 · 离线态 · 独立 QA 与线上验收</div></div>
     </div>
-    <div class="tl-base"><b>已完成（2026-12）</b><span>v4.0 已上线 Pages 静态站 + Funnel 演示桥 + 本机完整版；独立 QA 流程 14/14、视觉 51 次 0 问题、线上 363/363 一致；评测 16/16。</span></div>
+    <div class="tl-base"><b>已完成（2026-12）</b><span>v4.0 已上线 Pages 静态站 + Funnel 演示桥 + 本机完整版；独立 QA 流程 14/14、视觉 51 次 0 问题、v4.0 发布验收 363/363 一致；评测 16/16。</span></div>
     <div class="next-grid">
       <div class="next"><b><i>01</i>真实用户试点（4 周）</b><p>1–2 个班级 / 1 家外贸团队；看 7 日留存、每周有效练习、闪卡完成、陪练轮次与问卷；<b>不做「提分」承诺</b>。</p></div>
       <div class="next"><b><i>02</i>评测与内容扩容</b><p>固定题库 16 → 40+ 题、引入独立复评；A2 → B1；案头 76 → 200+（500 条后再评估向量检索，现在不为了技术感上向量库）。</p></div>

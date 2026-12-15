@@ -810,11 +810,11 @@
           <div class="sec-aside" aria-hidden="true">VERIFICABLE<br>可当场重跑</div>
         </div>
         <div class="evs" aria-label="验收证据">
-          <span class="ev"><b>QA</b>独立 QA：流程 14/14（231 项检查）· 视觉 51 次运行 0 问题</span>
+          <span class="ev"><b>QA</b>独立 QA：流程 14/14（234 项检查）· 视觉 51 次运行 0 问题</span>
           <span class="ev"><b>AI</b>AI 固定题库 run7 16/16</span>
           <span class="ev"><b>AUDIT</b>审计 9/9 命中 · 30/30 零误报 · 固定样例 3/3</span>
           <span class="ev"><b>EVAL</b>独立 AI 评测 11/11 + 情景 5/5</span>
-          <span class="ev"><b>LIVE</b>v4.0 发布验收 · 线上 363/363 与本地一致</span>
+          <span class="ev"><b>LIVE</b>v4.0 发布验收（commit 0dfbd5a）· 线上 363/363 与本地一致</span>
           <span class="ev"><b>SCALE</b>76 案头 · 316 音频 · 108 词 · 10 场景</span>
           <span class="ev"><b>RETRIEVAL</b>检索 6/6 · 延迟中位 1.69 s（服务端 1.63 s）· p95 4.11 s</span>
         </div>
@@ -824,7 +824,7 @@
           <div class="cmd"><code>node scripts/kb-lint.mjs</code><span>案头体检：76 条、6 条审计规则、0 errors / 0 warnings</span></div>
           <div class="cmd"><code>node scripts/local-ai.mjs status</code><span>本机 Qwen / llama-server 状态</span></div>
         </div>
-        <p class="ev-note">AI 固定题库：QA 14 题 + 情景 2 题；run1–5 多次 14/16 属风格 / 检查器波动，非事实或安全错误；审计 9/9 错句命中、30/30 正确句零误报、固定样例 3/3。独立 QA 视觉审计 17 路由 × 1440/390/320：0 横向溢出、0 截断、0 控制台 / 页面错误、0 失败或外部请求、0 破图。页面文案与西语经独立审校（见 <code>docs/COPY-AUDIT.md</code>）。</p>
+        <p class="ev-note">AI 固定题库：QA 14 题 + 情景 2 题；run3–6 为 11/16、14/16、14/16、16/16（run7 16/16）属风格 / 检查器波动，非事实或安全错误；审计 9/9 错句命中、30/30 正确句零误报、固定样例 3/3。独立 QA 视觉审计 17 路由 × 1440/390/320：0 横向溢出、0 截断、0 控制台 / 页面错误、0 失败或外部请求、0 破图。页面文案与西语经独立审校（见 <code>docs/COPY-AUDIT.md</code>）。</p>
       </section>
 
       <!-- ============ 开场白与问答 ============ -->
@@ -858,7 +858,7 @@
             </div>
             <div class="qa-item">
               <div class="qa-q"><i>Q3</i>4B 模型够吗？会不会答错？</div>
-              <div class="qa-a">会错——我们已经观察到它把 CIF 的风险说成到目的港、把 FOB 译成「自由装卸」，这恰恰是案头、提示词与审计规则存在的原因。A1–A2 短对话、常见经贸术语、固定格式的点评是 4B 的舒适区；复杂推理、冷门事实、长文不在舒适区，我们也不那样用它。16 题固定题库 run7 16/16（run1–5 多次 14/16 属风格 / 检查器波动）；不确定或超纲时提示「以教材 / 正式合同为准」。</div>
+              <div class="qa-a">会错——我们已经观察到它把 CIF 的风险说成到目的港、把 FOB 译成「自由装卸」，这恰恰是案头、提示词与审计规则存在的原因。A1–A2 短对话、常见经贸术语、固定格式的点评是 4B 的舒适区；复杂推理、冷门事实、长文不在舒适区，我们也不那样用它。16 题固定题库 run7 16/16（run3–6 为 11/16、14/16、14/16、16/16（run7 16/16）属风格 / 检查器波动）；不确定或超纲时提示「以教材 / 正式合同为准」。</div>
             </div>
           </div>
         </div>
