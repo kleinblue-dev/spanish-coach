@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Lucía · 本地陪练 · Qwen 3-4B 邮戳">
+  <title>Lucía · 本地陪练 · Qwen 3-4B</title>
+  <defs>
+    <path id="lseal-top" d="M19.5 60a40.5 40.5 0 0 1 81 0"/>
+    <path id="lseal-bot" d="M23 60a37 37 0 0 0 74 0"/>
+  </defs>
+  <circle cx="60" cy="60" r="56" fill="none" stroke="#B4432A" stroke-width="1.8"/>
+  <circle cx="60" cy="60" r="52.2" fill="none" stroke="#B4432A" stroke-width=".8" opacity=".65"/>
+  <g fill="#B4432A" font-family="'Noto Serif SC', Georgia, 'Times New Roman', 'Songti SC', SimSun, serif">
+    <text font-size="9.8" letter-spacing="2.2"><textPath href="#lseal-top" startOffset="50%" text-anchor="middle">LUCÍA · 本地陪练</textPath></text>
+    <text font-size="8.2" letter-spacing="3"><textPath href="#lseal-bot" startOffset="50%" text-anchor="middle">QWEN 3-4B</textPath></text>
+  </g>
+  <path d="M60 27.4l1.8 4.2 4.2 1.8-4.2 1.8-1.8 4.2-1.8-4.2-4.2-1.8 4.2-1.8z" fill="#B4432A" opacity=".9"/>
+  <text x="60" y="62.2" text-anchor="middle" fill="#B4432A" font-family="Georgia, 'Times New Roman', 'Noto Serif SC', 'Songti SC', SimSun, serif" font-style="italic" font-size="27" letter-spacing=".2">Lucía</text>
+  <path d="M45 70.6h30" stroke="#B4432A" stroke-width=".8" opacity=".55"/>
+  <text x="60" y="81.8" text-anchor="middle" fill="#B4432A" font-family="'Noto Serif SC', Georgia, 'Songti SC', SimSun, serif" font-size="8" letter-spacing="2.4">零 API KEY</text>
+</svg>

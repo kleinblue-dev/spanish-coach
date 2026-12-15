@@ -308,12 +308,12 @@ window.ES_AUDIO = {
   "Su contenedor llegó al puerto ayer. La aduana lo está revisando.": "s-059.mp3",
   "¿Cuánto tiempo tardará el despacho de aduanas?": "s-060.mp3",
   "Unos dos días. Después puede recoger la mercancía.": "s-061.mp3",
-  "China y España son socios comerciales desde hace siglos por la Ruta de la Seda.": "c-001.mp3",
   "Los coches y componentes mexicanos llegan al mercado chino.": "c-002.mp3",
   "La soja argentina viaja por mar hasta puertos chinos.": "c-003.mp3",
-  "Las cerezas chilenas son muy populares en la Fiesta de la Primavera.": "c-004.mp3",
   "El puerto de Chancay conecta directamente Perú y China.": "c-005.mp3",
   "El café colombiano se exporta a Asia cada semana.": "c-006.mp3",
   "Los camarones ecuatorianos llegan frescos a las mesas chinas.": "c-007.mp3",
-  "El Canal de Panamá une el comercio de Asia y América.": "c-008.mp3"
+  "El Canal de Panamá une el comercio de Asia y América.": "c-008.mp3",
+  "China y España mantienen relaciones comerciales desde hace siglos.": "c-001.mp3",
+  "Las cerezas chilenas son muy populares en el Festival de la Primavera.": "c-004.mp3"
 };

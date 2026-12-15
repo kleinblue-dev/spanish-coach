@@ -5,8 +5,8 @@
  */
 window.ES_DATA = {
   meta: {
-    version: "3.1.0",
-    updated: "2026-12-09",
+    version: "4.0.0",
+    updated: "2026-12-15",
     app: "西语教练 · 小语种一带一路学习平台"
   },
 
@@ -19,8 +19,8 @@ window.ES_DATA = {
     "别追求一次说对：先开口，用简单句。说错 10 次的句子，比背 10 遍的句子记得牢。",
     "听不清就连读：西语语速快，先跟读整句节奏，再抠每个词。",
     "西班牙的 c 在 e/i 前、z 在元音前及词尾读 [θ]（咬舌），拉美（seseo）一律读 [s]；听懂一种，另一种也差不多。",
-    "拉美 19 个西语国家都已同中国签署共建「一带一路」合作文件：从墨西哥的汽车零件到智利的车厘子，跨境电商和外贸一线都在用西语。",
-    "外贸报价里最常听到 FOB（离岸价）和 CIF（到岸价）：¿Cuál es el precio FOB? 是询价第一句。"
+    "拉美多个西语国家已同中国签署共建「一带一路」合作文件：从墨西哥的汽车零件到智利的车厘子，跨境电商和外贸一线都在用西语。",
+    "外贸报价里最常听到 FOB（离岸价）和 CIF（到岸价）：两者风险都在装运港货物装上船时转移，CIF 只是卖方多付了到目的港的运费和保险。¿Cuál es el precio FOB? 是询价第一句。"
   ],
 
   quotes: [
@@ -290,14 +290,14 @@ window.ES_DATA = {
 
   /* 一带一路 · 西语区国家卡片（丝路之窗） */
   countries: [
-    { flag: "🇪🇸", es: "España", zh: "西班牙", line: "China y España son socios comerciales desde hace siglos por la Ruta de la Seda.", lineZh: "几百年前经由丝绸之路，中西两国就已是贸易伙伴。", tag: "中东欧-南欧枢纽" },
-    { flag: "🇲🇽", es: "México", zh: "墨西哥", line: "Los coches y componentes mexicanos llegan al mercado chino.", lineZh: "墨西哥的汽车与零部件进入中国市场。", tag: "拉美制造业大国" },
-    { flag: "🇦🇷", es: "Argentina", zh: "阿根廷", line: "La soja argentina viaja por mar hasta puertos chinos.", lineZh: "阿根廷的大豆经海运抵达中国港口。", tag: "世界粮仓" },
-    { flag: "🇨🇱", es: "Chile", zh: "智利", line: "Las cerezas chilenas son muy populares en la Fiesta de la Primavera.", lineZh: "智利车厘子是中国春节的明星水果。", tag: "中拉自贸先行者" },
-    { flag: "🇵🇪", es: "Perú", zh: "秘鲁", line: "El puerto de Chancay conecta directamente Perú y China.", lineZh: "钱凯港让秘鲁与中国直航相连，是一带一路标志性项目。", tag: "丝路新地标" },
-    { flag: "🇨🇴", es: "Colombia", zh: "哥伦比亚", line: "El café colombiano se exporta a Asia cada semana.", lineZh: "哥伦比亚咖啡每周出口亚洲。", tag: "咖啡之国" },
-    { flag: "🇪🇨", es: "Ecuador", zh: "厄瓜多尔", line: "Los camarones ecuatorianos llegan frescos a las mesas chinas.", lineZh: "厄瓜多尔白虾新鲜直达中国餐桌。", tag: "南美渔场" },
-    { flag: "🇵🇦", es: "Panamá", zh: "巴拿马", line: "El Canal de Panamá une el comercio de Asia y América.", lineZh: "巴拿马运河连接亚洲与美洲的贸易动脉。", tag: "世界十字路口" }
+    { code: "ES", flag: "🇪🇸", es: "España", zh: "西班牙", line: "China y España mantienen relaciones comerciales desde hace siglos.", lineZh: "中西两国商贸往来已有数百年历史。", tag: "南欧门户 · 欧盟成员" },
+    { code: "MX", flag: "🇲🇽", es: "México", zh: "墨西哥", line: "Los coches y componentes mexicanos llegan al mercado chino.", lineZh: "墨西哥的汽车与零部件进入中国市场。", tag: "拉美制造业大国" },
+    { code: "AR", flag: "🇦🇷", es: "Argentina", zh: "阿根廷", line: "La soja argentina viaja por mar hasta puertos chinos.", lineZh: "阿根廷的大豆经海运抵达中国港口。", tag: "世界粮仓" },
+    { code: "CL", flag: "🇨🇱", es: "Chile", zh: "智利", line: "Las cerezas chilenas son muy populares en el Festival de la Primavera.", lineZh: "智利车厘子是中国春节的明星水果。", tag: "中拉自贸先行者" },
+    { code: "PE", flag: "🇵🇪", es: "Perú", zh: "秘鲁", line: "El puerto de Chancay conecta directamente Perú y China.", lineZh: "钱凯港让秘鲁与中国直航相连，是一带一路标志性项目。", tag: "丝路新地标" },
+    { code: "CO", flag: "🇨🇴", es: "Colombia", zh: "哥伦比亚", line: "El café colombiano se exporta a Asia cada semana.", lineZh: "哥伦比亚咖啡每周出口亚洲。", tag: "咖啡之国" },
+    { code: "EC", flag: "🇪🇨", es: "Ecuador", zh: "厄瓜多尔", line: "Los camarones ecuatorianos llegan frescos a las mesas chinas.", lineZh: "厄瓜多尔白虾新鲜直达中国餐桌。", tag: "南美渔场" },
+    { code: "PA", flag: "🇵🇦", es: "Panamá", zh: "巴拿马", line: "El Canal de Panamá une el comercio de Asia y América.", lineZh: "巴拿马运河连接亚洲与美洲的贸易动脉。", tag: "世界十字路口" }
   ],
 
   grammar: [

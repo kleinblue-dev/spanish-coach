@@ -1,75 +1,142 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#F2F5FB">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#F2EDE2">
+  <meta name="color-scheme" content="light">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="西语教练">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="format-detection" content="telephone=no">
-  <meta name="description" content="西语教练 · 小语种一带一路学习平台：108 核心词 SM-2 自适应复习、10 段情景对话（含外贸/港口）、浏览器端 AI 口语跟读评测、73 条中拉经贸知识库驱动的 AI 陪练工作流、丝路国家文化卡片，数据保存在本机。">
+  <meta name="description" content="西语教练 v4.0「RUTA · 西语行纪」：从马德里到上海的西班牙语学习手账。108 个核心词 SM-2 间隔复习、10 段情景对话、12 张语法卡、口语跟读评测、76 条中拉经贸案头，以及本机 Qwen 3-4B 陪练 Lucía——零 API Key、对话不落日志，打开即练。">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="西语教练">
-  <meta property="og:title" content="西语教练 · 小语种一带一路学习平台">
-  <meta property="og:description" content="108 个核心词自适应复习、10 段真实情景对话（含外贸洽谈/港口物流）、AI 口语跟读发音评测、73 条中拉经贸知识库约束的 AI 情景陪练、一带一路西语区国家卡片。打开即练。">
+  <meta property="og:title" content="西语教练 · RUTA 西语行纪">
+  <meta property="og:description" content="从马德里到上海的西班牙语行纪：108 核心词、10 段情景对话、76 条中拉经贸案头，加上本机 Qwen 3-4B 陪练 Lucía。零 API Key，学习记录只存本机，对话不落日志。">
   <meta property="og:url" content="https://kleinblue-dev.github.io/spanish-coach/">
-  <meta property="og:image" content="https://kleinblue-dev.github.io/spanish-coach/assets/icon.svg">
+  <meta property="og:image" content="https://kleinblue-dev.github.io/spanish-coach/assets/img/og-cover.png">
   <meta name="twitter:card" content="summary">
-  <title>西语教练 · 小语种一带一路学习平台</title>
+  <title>西语教练 · RUTA 西语行纪｜本地 Qwen 陪练的西班牙语学习手账</title>
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
   <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon-180.png">
   <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="assets/css/fonts.css">
   <link rel="stylesheet" href="assets/css/app.css">
 </head>
 <body>
   <div class="app-shell" id="app">
-    <header class="appbar" id="appbar">
-      <div class="brand">
-        <span class="brand-mark" aria-hidden="true">E<span class="brand-tilde">~</span></span>
-        <span class="brand-text">
+    <aside class="rail" id="rail" aria-label="行纪目录">
+      <button class="rail-brand" type="button" data-action="home" aria-label="西语教练 · 回到今日">
+        <img class="rail-logo" src="assets/img/logo-mark.svg" alt="" width="48" height="48">
+        <span class="rail-brand-text">
           <strong>西语教练</strong>
-          <small>小语种一带一路学习平台</small>
+          <span class="rail-brand-sub">RUTA · 西语行纪</span>
         </span>
+      </button>
+      <div class="rail-issue">
+        <span class="rail-issue-kicker">CUADERNO N.º 04</span>
+        <span class="rail-issue-date" id="railDate">—</span>
       </div>
-      <div class="appbar-right">
-        <button class="streak-chip" id="streakChip" type="button" aria-label="连续打卡天数">
-          <span class="streak-flame" aria-hidden="true">🔥</span>
-          <span id="streakNum">0</span>
+      <nav class="rail-nav" aria-label="主导航">
+        <button class="tab rail-tab" data-route="today" type="button">
+          <span class="tab-no">01</span>
+          <svg class="ico tab-ico" aria-hidden="true" focusable="false"><use href="assets/img/sprite.svg#i-hoy"></use></svg>
+          <span class="tab-label"><span class="tab-zh">今日</span><span class="tab-es">Hoy</span></span>
+        </button>
+        <button class="tab rail-tab" data-route="vocab" type="button">
+          <span class="tab-no">02</span>
+          <svg class="ico tab-ico" aria-hidden="true" focusable="false"><use href="assets/img/sprite.svg#i-vocab"></use></svg>
+          <span class="tab-label"><span class="tab-zh">词册</span><span class="tab-es">Vocabulario</span></span>
+        </button>
+        <button class="tab rail-tab" data-route="scenes" type="button">
+          <span class="tab-no">03</span>
+          <svg class="ico tab-ico" aria-hidden="true" focusable="false"><use href="assets/img/sprite.svg#i-escenas"></use></svg>
+          <span class="tab-label"><span class="tab-zh">情境</span><span class="tab-es">Escenas</span></span>
+        </button>
+        <button class="tab rail-tab" data-route="drill" type="button">
+          <span class="tab-no">04</span>
+          <svg class="ico tab-ico" aria-hidden="true" focusable="false"><use href="assets/img/sprite.svg#i-practica"></use></svg>
+          <span class="tab-label"><span class="tab-zh">训练场</span><span class="tab-es">Práctica</span></span>
+        </button>
+        <button class="tab rail-tab" data-route="me" type="button">
+          <span class="tab-no">05</span>
+          <svg class="ico tab-ico" aria-hidden="true" focusable="false"><use href="assets/img/sprite.svg#i-equipaje"></use></svg>
+          <span class="tab-label"><span class="tab-zh">行囊</span><span class="tab-es">Mi equipaje</span></span>
+        </button>
+      </nav>
+      <div class="rail-route" id="railRoute" aria-label="今日路线"></div>
+      <div class="rail-ai" id="railAi">
+        <span class="status-dot" id="railAiDot" data-ai-dot data-state="checking" aria-hidden="true"></span>
+        <div class="rail-ai-body">
+          <span class="rail-ai-name">Lucía · 本地陪练</span>
+          <span class="rail-ai-status" id="railAiStatus" data-ai-status="rail">正在检测本地模型…</span>
+        </div>
+        <span class="rail-ai-tech">Qwen 3-4B · llama.cpp · 零 API Key</span>
+      </div>
+      <div class="rail-foot">
+        <img class="rail-pattern" src="assets/img/pattern-azulejo.svg" alt="" aria-hidden="true">
+        <span class="rail-foot-note">小语种一带一路学习平台 · v4.0.0</span>
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="masthead" id="appbar">
+        <div class="masthead-brand">
+          <img class="masthead-logo" src="assets/img/logo-mark.svg" alt="" width="32" height="32">
+          <span class="masthead-brand-text">
+            <strong>西语教练</strong>
+            <span>RUTA · 西语行纪</span>
+          </span>
+        </div>
+        <div class="masthead-meta">
+          <span class="masthead-date" id="mastheadDate">—</span>
+          <span class="masthead-issue">CUADERNO N.º 04</span>
+        </div>
+        <button class="streak-chip" id="streakChip" type="button" data-action="open-me" aria-label="连续打卡天数，前往行囊">
+          <svg class="ico" aria-hidden="true" focusable="false"><use href="assets/img/sprite.svg#i-stamp"></use></svg>
+          <span class="streak-label">连续打卡</span>
+          <span class="streak-num" id="streakNum">0</span>
           <small>天</small>
         </button>
-      </div>
-    </header>
+      </header>
 
-    <main class="view" id="view" aria-live="polite">
-      <div class="boot">
-        <div class="boot-logo">Eñ</div>
-        <p>正在唤醒你的西语教练…</p>
-      </div>
-    </main>
+      <main class="view" id="view">
+        <div class="boot">
+          <img class="boot-logo" src="assets/img/logo-mark.svg" alt="" width="64" height="64">
+          <p>正在翻开行纪…</p>
+        </div>
+      </main>
+
+      <footer class="colophon">
+        <span class="colophon-brand">西语教练 · RUTA 西语行纪</span>
+        <span class="colophon-line">108 核心词 · 10 段情景 · <span id="colophonKb">76</span> 条中拉经贸案头 · 本地 Qwen 3-4B 陪练</span>
+        <span class="colophon-line">学习记录只存本机 · 对话不落日志 · 零 API Key</span>
+      </footer>
+    </div>
 
     <nav class="tabbar" id="tabbar" aria-label="主导航">
       <button class="tab" data-route="today" type="button">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 4.5 8.4v11.4a1.2 1.2 0 0 0 1.2 1.2h4.1v-6.4h4.4V21h4.1a1.2 1.2 0 0 0 1.2-1.2V8.4Z"/></svg>
+        <svg class="ico" aria-hidden="true" focusable="false"><use href="assets/img/sprite.svg#i-hoy"></use></svg>
         <span>今日</span>
       </button>
       <button class="tab" data-route="vocab" type="button">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="6.2" width="14" height="13" rx="2.4"/><path d="M6.8 6.2V4.8A1.8 1.8 0 0 1 8.6 3h9.6a2 2 0 0 1 2 2v11.4a2 2 0 0 1-2 2h-.9"/><path d="M7 10.2h7M7 13.6h5"/></svg>
-        <span>单词</span>
+        <svg class="ico" aria-hidden="true" focusable="false"><use href="assets/img/sprite.svg#i-vocab"></use></svg>
+        <span>词册</span>
       </button>
       <button class="tab" data-route="scenes" type="button">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 11.4c0 4-3.7 7.2-8.2 7.2-1 0-2-.15-2.9-.42L4.2 20l1.1-3.5A6.9 6.9 0 0 1 3.8 11.4c0-4 3.7-7.2 8.2-7.2s8.2 3.2 8.2 7.2Z"/><path d="M8.4 10.4h7.2M8.4 13.4h4.6"/></svg>
-        <span>场景</span>
+        <svg class="ico" aria-hidden="true" focusable="false"><use href="assets/img/sprite.svg#i-escenas"></use></svg>
+        <span>情境</span>
       </button>
       <button class="tab" data-route="drill" type="button">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="4.4"/><circle cx="12" cy="12" r="1.1" class="dot"/></svg>
+        <svg class="ico" aria-hidden="true" focusable="false"><use href="assets/img/sprite.svg#i-practica"></use></svg>
         <span>训练</span>
       </button>
       <button class="tab" data-route="me" type="button">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.6" r="3.9"/><path d="M4.4 20.4c.7-3.7 3.8-6.1 7.6-6.1s6.9 2.4 7.6 6.1"/></svg>
-        <span>我的</span>
+        <svg class="ico" aria-hidden="true" focusable="false"><use href="assets/img/sprite.svg#i-equipaje"></use></svg>
+        <span>行囊</span>
       </button>
     </nav>
 
@@ -81,6 +148,8 @@
   <script src="assets/js/audio-map.js"></script>
   <script src="assets/js/data.js"></script>
   <script src="assets/js/kb.js"></script>
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/ai.js"></script>
   <script src="assets/js/app.js"></script>
 </body>
 </html>

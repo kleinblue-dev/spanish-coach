@@ -1,0 +1,193 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="马德里到上海的航线插画：城门、红色虚线航路、集装箱货轮与上海天际线">
+  <title>Ruta Madrid → Shanghai</title>
+  <!-- crop / registration marks -->
+  <g fill="none" stroke="#1C1A16" stroke-width="1" opacity=".3">
+    <path d="M14 24V14h10M626 24V14h-10M14 336v10h10M626 336v10h-10"/>
+  </g>
+
+  <!-- postmark: RUTA N.º 04 -->
+  <g fill="none" stroke="#B4432A" stroke-width="1.5">
+    <circle cx="54" cy="46" r="20"/>
+    <circle cx="54" cy="46" r="15.4" stroke-width=".8" stroke-dasharray="1.4 2.6" opacity=".8"/>
+  </g>
+  <g fill="#B4432A" font-family="'Times New Roman', Georgia, serif" text-anchor="middle" font-weight="bold">
+    <text x="54" y="44" font-size="7.8" letter-spacing="2">RUTA</text>
+    <text x="54" y="53.6" font-size="6.6" letter-spacing="1.4">N.º 04</text>
+  </g>
+  <g fill="none" stroke="#1C1A16" stroke-width="1" opacity=".45" stroke-linecap="round">
+    <path d="M82 40h30M82 44h40M82 48h24"/>
+  </g>
+
+  <!-- compass rose -->
+  <g fill="none" stroke="#1C1A16" stroke-width="1">
+    <circle cx="596" cy="54" r="15" opacity=".4"/>
+    <path d="M596 41l3.2 9.8 9.8 3.2-9.8 3.2-3.2 9.8-3.2-9.8-9.8-3.2 9.8-3.2z" opacity=".72"/>
+    <path d="M596 34v5M596 69v5M576 54h5M611 54h5" opacity=".45" stroke-linecap="round"/>
+  </g>
+  <circle cx="596" cy="54" r="2.2" fill="#B4432A"/>
+
+  <!-- ============ MADRID ============ -->
+  <!-- sun -->
+  <circle cx="92" cy="86" r="19" fill="#C1923E"/>
+  <g stroke="#C1923E" stroke-width="1.7" stroke-linecap="round">
+    <path d="M92 61V51M92 111v10M67 86H57M117 86h10M75 69l-7-7M109 69l7-7M75 103l-7 7M109 103l7 7"/>
+  </g>
+  <g fill="#C1923E" opacity=".55">
+    <circle cx="140" cy="64" r="1.6"/><circle cx="154" cy="82" r="1.2"/><circle cx="42" cy="118" r="1.4"/>
+  </g>
+
+  <!-- dome church -->
+  <g fill="none" stroke="#1C1A16" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M20 252v-25h26v25"/>
+    <path d="M20 227a13 13 0 0 1 26 0"/>
+    <path d="M33 214v-9M29.4 208h7.2"/>
+    <path d="M27.6 241v-6a5.4 5.4 0 0 1 10.8 0v6"/>
+    <path d="M20 238h7.6M38.4 238H46"/>
+  </g>
+
+  <!-- Puerta de Alcalá -->
+  <g fill="none" stroke="#1C1A16" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M50 252V198h60v54"/>
+    <path d="M45 198h70M49 192h62v6"/>
+    <path d="M50 213h60"/>
+    <path d="M70 252v-20a10 10 0 0 1 20 0v20"/>
+    <path d="M54 252v-12a6 6 0 0 1 12 0v12"/>
+    <path d="M94 252v-12a6 6 0 0 1 12 0v12"/>
+    <path d="M62 192v-5M80 192v-8M98 192v-5" stroke-width="1.3"/>
+  </g>
+  <g fill="#1C1A16">
+    <circle cx="62" cy="185.6" r="1.8"/><circle cx="80" cy="182.6" r="2"/><circle cx="98" cy="185.6" r="1.8"/>
+  </g>
+
+  <!-- tree -->
+  <g fill="none" stroke="#586A45" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M130 252v-17M130 244l-6-5M130 241l6-5"/>
+    <circle cx="130" cy="227" r="9.5" fill="#586A45" fill-opacity=".14"/>
+  </g>
+
+  <!-- ground line + label -->
+  <path d="M16 252h110" stroke="#1C1A16" stroke-width="1.6" stroke-linecap="round"/>
+  <text x="80" y="273" text-anchor="middle" fill="#1C1A16" font-family="'Times New Roman', Georgia, serif" font-weight="bold" font-size="11.5" letter-spacing="3.4">MADRID</text>
+
+  <!-- ============ ROUTE ============ -->
+  <path d="M124 176C168 100 250 70 336 74C414 78 468 112 484 176" fill="none" stroke="#B4432A" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="7 7"/>
+  <g>
+    <circle cx="124" cy="176" r="4.4" fill="#B4432A"/>
+    <circle cx="124" cy="176" r="8.2" fill="none" stroke="#B4432A" stroke-width="1.2" opacity=".5"/>
+    <circle cx="336" cy="74" r="4.4" fill="#C1923E"/>
+    <circle cx="336" cy="74" r="8.2" fill="none" stroke="#C1923E" stroke-width="1.2" opacity=".6"/>
+    <circle cx="484" cy="176" r="4.4" fill="#B4432A"/>
+    <circle cx="484" cy="176" r="8.2" fill="none" stroke="#B4432A" stroke-width="1.2" opacity=".5"/>
+  </g>
+
+  <!-- gulls -->
+  <g fill="none" stroke="#1C1A16" stroke-width="1.3" stroke-linecap="round" opacity=".75">
+    <path d="M424 138c3.4-4 6.6-4 10 0 3.4-4 6.6-4 10 0"/>
+    <path d="M462 120c2.6-3 5-3 7.6 0 2.6-3 5-3 7.6 0"/>
+    <path d="M160 138c2.6-3 5-3 7.6 0 2.6-3 5-3 7.6 0"/>
+  </g>
+
+  <!-- ============ SHANGHAI ============ -->
+  <!-- low blocks -->
+  <g fill="none" stroke="#1C1A16" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M468 252v-24h13v24"/>
+    <path d="M471.6 234h2.4M475.6 234h2.4M471.6 240h2.4M475.6 240h2.4" stroke-width="1"/>
+    <path d="M590 252v-36h15v36"/>
+    <path d="M594 216v-8h7v8M594 228h7M594 236h7" stroke-width="1.2"/>
+    <path d="M610 252v-20h13v20"/>
+    <path d="M614 240h5" stroke-width="1.2"/>
+  </g>
+
+  <!-- Oriental Pearl -->
+  <g fill="none" stroke="#1C1A16" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M486 252 496 204M514 252 504 204"/>
+    <path d="M500 177v-18"/>
+    <path d="M500 141.5V98"/>
+    <path d="M495.6 106h8.8"/>
+  </g>
+  <circle cx="500" cy="190" r="13" fill="#FBF8F1" stroke="#1C1A16" stroke-width="1.7"/>
+  <circle cx="500" cy="150" r="8.5" fill="#FBF8F1" stroke="#1C1A16" stroke-width="1.7"/>
+  <circle cx="500" cy="95" r="2.2" fill="#1C1A16"/>
+  <g fill="#B4432A">
+    <circle cx="494.6" cy="190" r="1.2"/><circle cx="500" cy="190" r="1.2"/><circle cx="505.4" cy="190" r="1.2"/>
+  </g>
+
+  <!-- Shanghai Tower (curved, solid tile) -->
+  <path d="M522 252V164c0-28 6-46 13-56 7 10 13 28 13 56v88z" fill="#234B5A"/>
+  <g stroke="#F2EDE2" stroke-width="1" opacity=".45">
+    <path d="M526 190h18M526 214h18M526 238h18"/>
+  </g>
+  <path d="M535 108v144" stroke="#356A78" stroke-width="1.2" opacity=".8" fill="none"/>
+
+  <!-- Jin Mao-style stepped tower -->
+  <g fill="none" stroke="#1C1A16" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M554 252v-26h32v26z"/>
+    <path d="M557 226v-18h26v18z"/>
+    <path d="M561 208v-14h18v14z"/>
+    <path d="M565 194v-10h10v10z"/>
+    <path d="M570 184v-18"/>
+    <path d="M558 238h4M566 238h4M574 238h4M558 231h4M566 231h4M574 231h4" stroke-width="1.1"/>
+  </g>
+  <circle cx="570" cy="163" r="2" fill="#1C1A16"/>
+
+  <path d="M462 252h166" stroke="#1C1A16" stroke-width="1.6" stroke-linecap="round"/>
+  <text x="548" y="273" text-anchor="middle" fill="#1C1A16" font-family="'Times New Roman', Georgia, serif" font-weight="bold" font-size="11.5" letter-spacing="3.4">SHANGHAI</text>
+
+  <!-- ============ SEA + CARGO SHIP ============ -->
+  <g fill="none" stroke="#356A78" stroke-width="1.5" stroke-linecap="round" opacity=".85">
+    <path d="M196 302c7-4.4 14-4.4 21 0s14 4.4 21 0 14-4.4 21 0"/>
+    <path d="M430 306c7-4.4 14-4.4 21 0s14 4.4 21 0 14-4.4 21 0"/>
+    <path d="M510 296c7-4.4 14-4.4 21 0s14 4.4 21 0 14-4.4 21 0"/>
+    <path d="M584 318c7-4.4 14-4.4 21 0s14 4.4 21 0"/>
+    <path d="M204 336c7-4.4 14-4.4 21 0s14 4.4 21 0"/>
+    <path d="M438 336c7-4.4 14-4.4 21 0s14 4.4 21 0"/>
+    <path d="M584 338c7-4.4 14-4.4 21 0s14 4.4 21 0"/>
+    <path d="M250 328c7-4.4 14-4.4 21 0s14 4.4 21 0 14-4.4 21 0"/>
+    <path d="M352 332c7-4.4 14-4.4 21 0s14 4.4 21 0 14-4.4 21 0"/>
+  </g>
+
+  <!-- ship -->
+  <g>
+    <!-- smoke -->
+    <g fill="none" stroke="#1C1A16" stroke-width="1.2" opacity=".55">
+      <circle cx="413" cy="260" r="3.2"/>
+      <circle cx="408" cy="250" r="4.4"/>
+      <circle cx="401" cy="238" r="5.6"/>
+    </g>
+    <!-- funnel -->
+    <path d="M407 280v-11h11v11z" fill="#B4432A" stroke="#1C1A16" stroke-width="1.2"/>
+    <!-- bridge -->
+    <path d="M396 304v-24h28v24z" fill="#FBF8F1" stroke="#1C1A16" stroke-width="1.6" stroke-linejoin="round"/>
+    <g fill="#1C1A16" opacity=".7">
+      <rect x="401" y="285" width="3" height="3"/><rect x="407" y="285" width="3" height="3"/><rect x="413" y="285" width="3" height="3"/>
+      <rect x="401" y="291" width="3" height="3"/><rect x="407" y="291" width="3" height="3"/><rect x="413" y="291" width="3" height="3"/>
+    </g>
+    <!-- containers row 2 (upper) -->
+    <g stroke="#1C1A16" stroke-width="1">
+      <rect x="310" y="279" width="18" height="12" fill="#356A78"/>
+      <rect x="330" y="279" width="18" height="12" fill="#C1923E"/>
+      <rect x="350" y="279" width="18" height="12" fill="#B4432A"/>
+      <rect x="370" y="279" width="18" height="12" fill="#FBF8F1"/>
+      <rect x="328" y="267" width="18" height="12" fill="#B4432A"/>
+      <rect x="348" y="267" width="18" height="12" fill="#356A78"/>
+    </g>
+    <!-- containers row 1 (deck) -->
+    <g stroke="#1C1A16" stroke-width="1">
+      <rect x="300" y="291" width="18" height="13" fill="#C1923E"/>
+      <rect x="320" y="291" width="18" height="13" fill="#B4432A"/>
+      <rect x="340" y="291" width="18" height="13" fill="#FBF8F1"/>
+      <rect x="360" y="291" width="18" height="13" fill="#356A78"/>
+      <rect x="380" y="291" width="15" height="13" fill="#C1923E"/>
+    </g>
+    <!-- hull -->
+    <path d="M262 304h172l-16 20H278z" fill="#234B5A"/>
+    <path d="M278 314h140" stroke="#F2EDE2" stroke-width="1.1" opacity=".38"/>
+    <path d="M262 304h172" stroke="#1C1A16" stroke-width="1.4"/>
+  </g>
+
+  <!-- caption -->
+  <g>
+    <circle cx="34" cy="339" r="3" fill="#B4432A"/>
+    <text x="44" y="342" fill="#1C1A16" font-family="'Times New Roman', Georgia, serif" font-weight="bold" font-size="8" letter-spacing="2.6" opacity=".62">RUTA · 西语行纪</text>
+  </g>
+</svg>
