@@ -273,7 +273,7 @@
     },
     _watch: function (seq) {
       setTimeout(function () {
-        if (TTS._startSeq === seq || TTS.noSoundWarned || document.hidden) return;
+        if (TTS._startSeq === seq || TTS._seq !== seq || TTS.noSoundWarned || document.hidden) return;
         TTS.noSoundWarned = true;
         if (!TTS.lastError) TTS.lastError = "no-sound";
         toast("没有听到声音？检查媒体音量/静音键，或到「我的 → 声音自检」排查");
@@ -1436,7 +1436,7 @@
   /* ---------------- 丝路之窗 · 一带一路西语区国家 ---------------- */
   ROUTES.silk = function () {
     var html = pageHead("丝路之窗", "一带一路 · 西语区 " + DATA.countries.length + " 国精选", "共建国家");
-    html += '<div class="card silk-intro">西班牙语横跨 <b>21 个国家</b>、近 6 亿使用者，是「一带一路」沿线覆盖人口最多的小语种之一。拉美 19 个西语国家均已同中国签署共建合作文件——学会西语，就拿到了从马德里到圣地亚哥的通行证。</div>';
+    html += '<div class="card silk-intro">西班牙语横跨 <b>21 个国家</b>、近 6 亿使用者，是「一带一路」沿线覆盖人口最多的小语种之一。拉美多个西语国家已同中国签署共建「一带一路」合作文件——学会西语，就拿到了从马德里到圣地亚哥的通行证。</div>';
     html += '<div class="silk-list">';
     DATA.countries.forEach(function (c) {
       html += '<div class="card silk-card">' +
