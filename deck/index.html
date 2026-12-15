@@ -572,5 +572,22 @@
   });
 })();
 </script>
+
+<script>
+/* fit 1280x720 deck into narrow viewports; at >=1280px this is a no-op (so 2x renders / print stay 1280) */
+(function () {
+  function fitDeck() {
+    var deck = document.querySelector('.deck');
+    if (!deck) return;
+    var w = document.documentElement.clientWidth || window.innerWidth || 1280;
+    var s = Math.min(1, w / 1280);
+    if (s < 0.999) { deck.style.zoom = String(s); } else { deck.style.zoom = ''; }
+  }
+  fitDeck();
+  window.addEventListener('resize', fitDeck);
+  window.addEventListener('orientationchange', fitDeck);
+  window.addEventListener('load', fitDeck);
+})();
+</script>
 </body>
 </html>

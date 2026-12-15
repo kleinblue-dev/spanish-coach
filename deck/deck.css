@@ -519,3 +519,13 @@ body.capture .slide.active { display: flex; }
 .qa-shots .shot:first-child img { max-height: 254px; object-fit: cover; object-position: top; }
 .qa-shots .shot:last-child img { max-height: 163px; object-fit: cover; object-position: top; }
 .audit-lab { display: none; }
+
+/* responsive fit for narrow viewports (Lead/local-qa fix 2026-12-15): 1280x720 slides must not clip on phones/tablets/narrow laptops.
+   JS on both deck pages sets .deck zoom = min(1, clientWidth/1280); this block handles chrome + fallback. */
+@media screen and (max-width: 1279px) {
+  html, body { overflow-x: hidden; }
+  .bar { display: none; }
+  .deck { padding: 8px 0 24px; gap: 12px; overflow-x: hidden; }
+  .slide { box-shadow: 0 2px 0 rgba(28, 26, 22, .12); }
+}
+@media print { .deck { zoom: 1 !important; } }
