@@ -1,14 +1,14 @@
 {
-  "name": "西语教练 · Español Coach",
+  "name": "西语教练 · 小语种一带一路学习平台",
   "short_name": "西语教练",
-  "description": "手机端西语学习教练：96 核心词间隔复习、8 段情景对话、听力与变位测验、12 张语法卡。",
+  "description": "108 核心词 SM-2 自适应复习、10 段情景对话（含外贸/港口）、AI 口语跟读评测、丝路国家文化卡片。",
   "lang": "zh-CN",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f7f2e8",
-  "theme_color": "#c8102e",
+  "background_color": "#F2F5FB",
+  "theme_color": "#1A237E",
   "icons": [
     {
       "src": "assets/icons/icon-192.png",

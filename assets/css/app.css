@@ -662,3 +662,334 @@ html.wx .wx-hint { display: block; }
 .sound-body .sound-line b { color: var(--ink); }
 .sound-tips { margin-top: 10px; font-size: 11px; color: var(--muted); background: var(--paper); border-radius: 10px; padding: 9px 12px; line-height: 1.6; }
 .back-ex-audio { margin-top: 8px; color: var(--red-deep); }
+
+/* ============================================================
+   v2.0 新增：口语跟读评测 · 丝路之窗 · AI 学习画像
+   ============================================================ */
+.mode-card.m5 .mode-ico { background: #fde8ec; }
+
+/* —— 口语跟读 —— */
+.speech-card { padding: 18px 16px 16px; margin-top: 14px; }
+.speech-src { font-size: 11px; color: var(--muted); letter-spacing: .02em; margin-bottom: 8px; }
+.speech-target { background: var(--card-2); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 14px; }
+.speech-target .line-es { font-family: var(--serif); font-size: 21px; line-height: 1.45; color: var(--ink); }
+.speech-target .line-zh { font-size: 13px; color: var(--ink-2); margin-top: 6px; }
+.speech-tools { display: flex; gap: 8px; margin-top: 12px; }
+.speech-mic {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  width: 100%; margin-top: 14px; padding: 16px 18px;
+  border: none; border-radius: 999px; cursor: pointer;
+  background: linear-gradient(135deg, var(--red) 0%, var(--red-deep) 100%);
+  color: #fff; font-size: 15px; font-weight: 600; letter-spacing: .02em;
+  box-shadow: var(--shadow-md);
+}
+.speech-mic.listening { background: linear-gradient(135deg, var(--green) 0%, #1f5e44 100%); }
+.mic-pulse {
+  width: 12px; height: 12px; border-radius: 50%; background: #fff;
+  animation: micPulse 1s ease-in-out infinite;
+}
+@keyframes micPulse { 0%, 100% { transform: scale(1); opacity: .9; } 50% { transform: scale(1.7); opacity: .35; } }
+.speech-unsupport { margin-top: 14px; font-size: 12.5px; color: var(--ink-2); background: var(--saffron-soft); border-radius: var(--radius-sm); padding: 12px 14px; line-height: 1.6; }
+.speech-self { display: flex; gap: 10px; margin-top: 12px; }
+.speech-self .btn { flex: 1; }
+#speechResult { margin-top: 14px; }
+.speech-score {
+  display: flex; align-items: baseline; gap: 6px; padding: 14px 16px;
+  border-radius: var(--radius-sm); color: #fff; background: var(--blue);
+}
+.speech-score b { font-size: 34px; font-family: var(--serif); }
+.speech-score small { font-size: 12px; opacity: .85; }
+.speech-score span { margin-left: auto; font-size: 13px; font-weight: 600; }
+.speech-score.great { background: var(--green); }
+.speech-score.good { background: #2f8a6a; }
+.speech-score.mid { background: var(--saffron); }
+.speech-score.low { background: var(--red); }
+.speech-words {
+  margin-top: 12px; line-height: 2; font-family: var(--serif); font-size: 17px;
+  background: var(--card-2); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 12px 14px;
+}
+.speech-words .sw { padding: 1px 5px; border-radius: 7px; margin-right: 2px; }
+.speech-words .sw.ok { background: var(--green-soft); color: var(--green); }
+.speech-words .sw.miss { background: #fde8ec; color: var(--red-deep); text-decoration: underline wavy currentColor 1px; }
+.speech-heard { margin-top: 10px; font-size: 12px; color: var(--muted); line-height: 1.6; }
+.speech-heard.warn { color: var(--red-deep); }
+.speech-stat { margin-top: 12px; font-size: 12px; color: var(--muted); text-align: center; }
+.speech-mini { display: flex; gap: 10px; margin-top: 10px; }
+.speech-mini div { flex: 1; background: var(--card-2); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 6px; text-align: center; }
+.speech-mini b { display: block; font-size: 20px; font-family: var(--serif); color: var(--red-deep); }
+.speech-mini span { font-size: 11px; color: var(--muted); }
+
+/* —— AI 学习画像 · 弱词榜 —— */
+.weak-card { padding: 14px 16px; margin-bottom: 12px; }
+.weak-head { padding-bottom: 8px; border-bottom: 1px dashed var(--line); }
+.weak-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.weak-row:last-child { border-bottom: none; }
+.weak-row.none { font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+.weak-es { font-family: var(--serif); font-size: 16px; color: var(--ink); flex: 0 0 auto; max-width: 42%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.weak-zh { flex: 1; font-size: 12.5px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.weak-badge { flex: 0 0 auto; font-size: 11px; font-weight: 600; color: var(--red-deep); background: #fde8ec; border-radius: 999px; padding: 3px 9px; }
+
+/* —— 丝路之窗 —— */
+.silk-intro { padding: 14px 16px; font-size: 13px; line-height: 1.75; color: var(--ink-2); margin-bottom: 14px; }
+.silk-intro b { color: var(--red-deep); }
+.silk-list { display: grid; gap: 12px; }
+.silk-card { padding: 14px 16px; }
+.silk-head { display: flex; align-items: center; gap: 10px; }
+.silk-flag { font-size: 30px; line-height: 1; }
+.silk-name { font-size: 16px; font-weight: 700; color: var(--ink); }
+.silk-es { font-family: var(--serif); font-weight: 400; font-style: italic; color: var(--muted); font-size: 13px; }
+.silk-tag { display: inline-block; margin-top: 4px; font-size: 10.5px; color: var(--red-deep); background: #fde8ec; border-radius: 999px; padding: 2px 9px; }
+.silk-head .icon-btn { margin-left: auto; }
+.silk-line.es { margin-top: 10px; font-family: var(--serif); font-size: 15.5px; line-height: 1.55; color: var(--ink); }
+.silk-line.zh { margin-top: 4px; font-size: 12.5px; line-height: 1.6; color: var(--muted); }
+
+/* —— AI 情景陪练 —— */
+.ai-chip { color: var(--red-deep); background: #fde8ec; border-color: #f6c9d3; }
+.chat-ai {
+  margin-top: 12px; padding: 12px; background: var(--card);
+  border: 1px solid var(--line); border-radius: var(--radius);
+  max-height: 46vh; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
+}
+.chat-welcome { padding: 10px 12px; font-size: 12.5px; color: var(--ink-2); line-height: 1.6; background: var(--card-2); }
+.chat-setup { padding: 12px 14px; font-size: 13px; line-height: 1.6; background: var(--saffron-soft); border: 1px solid var(--line); }
+.chat-setup b { color: var(--ink); }
+.chat-setup-desc { margin: 6px 0 10px; font-size: 12px; color: var(--ink-2); }
+.demo-banner { font-size: 10.5px; color: var(--muted); text-align: center; padding: 2px 0; }
+.chat-row { display: flex; }
+.chat-row.me { justify-content: flex-end; }
+.chat-bubble { max-width: 88%; border-radius: 14px; padding: 9px 12px; font-size: 13.5px; line-height: 1.55; }
+.chat-bubble.me-b { background: var(--red); color: #fff; border-bottom-right-radius: 4px; }
+.chat-bubble.ai-b { background: var(--card-2); border: 1px solid var(--line); color: var(--ink); border-bottom-left-radius: 4px; }
+.chat-bubble.ai-b.err { background: #fde8ec; color: var(--red-deep); font-size: 12px; }
+.chat-bubble.typing { color: var(--muted); font-size: 12px; }
+.chat-es { font-family: var(--serif); font-size: 15.5px; color: var(--ink); display: flex; align-items: flex-start; gap: 6px; }
+.chat-es .chat-say { flex: 0 0 auto; }
+.chat-zh { margin-top: 4px; font-size: 12px; color: var(--ink-2); }
+.chat-tip { margin-top: 7px; padding-top: 7px; border-top: 1px dashed var(--line); font-size: 11.5px; color: var(--red-deep); }
+.chat-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.chat-chips .chat-chip { font-size: 11.5px; }
+.chat-inputbar { display: flex; gap: 9px; margin-top: 10px; }
+.chat-inputbar input {
+  flex: 1; border: 1px solid var(--line); border-radius: 999px;
+  padding: 11px 16px; font-size: 14px; background: var(--card); color: var(--ink); outline: none;
+}
+.chat-inputbar input:focus { border-color: var(--red); }
+.chat-send { border-radius: 999px; padding: 11px 20px; }
+.chat-foot-tip { margin-top: 10px; font-size: 10.5px; color: var(--muted); text-align: center; }
+.llm-select, .llm-input {
+  max-width: 55%; border: 1px solid var(--line); border-radius: 10px;
+  padding: 7px 10px; font-size: 12.5px; background: var(--card); color: var(--ink);
+}
+.llm-input[type="password"] { letter-spacing: 1px; }
+
+/* ============================================================
+   v3.0 视觉体系：丝路深蓝 × 鎏金 —— 与计划书统一的参赛视觉识别
+   品牌色=深蓝/蓝；危险语义保留红色；金色用于丝路/荣誉/强调
+   ============================================================ */
+:root {
+  --paper: #F2F5FB;
+  --paper-2: #E7ECF6;
+  --card: #FFFFFF;
+  --card-2: #F5F8FD;
+  --ink: #18213B;
+  --ink-2: #3D4763;
+  --muted: #7D87A2;
+  --line: #DCE3F0;
+  --saffron: #D9A13B;
+  --saffron-soft: #F6EDD8;
+  --gold-deep: #A87B1F;
+  --green: #2E7D5F;
+  --green-soft: #E1F0EA;
+  --blue: #2B5D8A;
+  --blue-soft: #E4EDF5;
+  --navy: #1A237E;
+  --brand: #1565C0;
+  --shadow-sm: 0 1px 2px rgba(23, 32, 58, .04), 0 8px 22px rgba(23, 32, 58, .06);
+  --shadow-md: 0 16px 36px rgba(23, 32, 58, .13);
+}
+
+/* —— 全局基调 —— */
+body {
+  background:
+    radial-gradient(1100px 520px at 12% -10%, #EAF1FB 0%, transparent 60%),
+    radial-gradient(900px 480px at 108% 8%, #F3ECDC 0%, transparent 55%),
+    linear-gradient(180deg, #F1F4FA 0%, #E7ECF6 100%);
+}
+.app-shell {
+  background:
+    radial-gradient(700px 340px at 100% 0%, #EAF1FB 0%, transparent 62%),
+    var(--paper);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .6), 0 30px 80px rgba(23, 32, 58, .18);
+}
+
+/* —— 顶栏与品牌 —— */
+.appbar { background: rgba(242, 245, 251, .82); }
+.appbar.scrolled { background: rgba(242, 245, 251, .94); }
+.brand-mark {
+  background: linear-gradient(145deg, #1E2B7A, #10173F);
+  box-shadow: 0 6px 16px rgba(26, 35, 126, .32), inset 0 1px 0 rgba(255, 255, 255, .24);
+}
+.brand-tilde { color: #F0C75E; }
+.brand-text strong { font-family: var(--serif); }
+.boot-logo { background: linear-gradient(145deg, #1E2B7A, #10173F); }
+
+/* —— 底部导航 —— */
+.tabbar {
+  background: rgba(255, 255, 255, .94);
+  box-shadow: 0 -10px 30px rgba(23, 32, 58, .08);
+}
+.tab { color: #9AA3BC; }
+.tab.active { color: var(--brand); }
+.tab.active::after { background: linear-gradient(90deg, var(--brand), #6FA1DC); }
+
+/* —— Toast —— */
+.toast { background: rgba(24, 33, 59, .94); color: #EDF1FA; }
+
+/* —— 英雄区：深蓝夜空 × 鎏金 —— */
+.hero {
+  color: #EEF2FC;
+  background:
+    radial-gradient(120% 130% at 100% 0%, rgba(217, 161, 59, .42) 0%, transparent 46%),
+    linear-gradient(140deg, #1E2B7A 0%, #1A237E 52%, #10173F 100%);
+  box-shadow: 0 18px 40px rgba(26, 35, 126, .35);
+}
+.hero::before, .hero::after { border-color: rgba(240, 199, 94, .3); }
+.hero-greet { color: #F0D79A; }
+.hero-ring .track { stroke: rgba(240, 199, 94, .25); }
+.hero-ring .bar { stroke: #F0C75E; }
+.hero-cta {
+  background: linear-gradient(135deg, #F3CD6B, #D9A13B);
+  color: #1A237E;
+  box-shadow: 0 10px 24px rgba(217, 161, 59, .35);
+}
+.hero-cta .arrow { background: rgba(16, 23, 63, .92); color: #fff; }
+.hero-note::before { background: #F0C75E; }
+
+/* —— 品牌按钮 —— */
+.btn-primary {
+  background: linear-gradient(145deg, #1E2B7A, #10173F);
+  box-shadow: 0 10px 24px rgba(26, 35, 126, .28);
+}
+.q-listen {
+  background: linear-gradient(145deg, #1E2B7A, #10173F);
+  box-shadow: 0 12px 26px rgba(26, 35, 126, .3);
+}
+
+/* —— 链接、标签、开关态 —— */
+.page-head .head-tag { color: var(--brand); background: var(--blue-soft); border-color: #C6D8EE; }
+.section-head .link { color: var(--brand); }
+.icon-btn.speaking { background: var(--blue-soft); border-color: #C6D8EE; }
+.icon-btn.speaking svg { stroke: var(--brand); }
+@keyframes pulse { 50% { box-shadow: 0 0 0 6px rgba(21, 101, 192, .1); } }
+.tip-card { border-color: #C9D3E8; background: rgba(245, 248, 253, .75); }
+.tip-card b { color: var(--brand); }
+input[type="range"] { accent-color: var(--brand); }
+.range-val { color: var(--brand); }
+
+/* —— 单词页 —— */
+.unit-level { color: var(--brand); background: var(--blue-soft); }
+.unit-bar i { background: linear-gradient(90deg, #6FA1DC, #1E2B7A); }
+.unit-go { background: var(--brand); box-shadow: 0 6px 14px rgba(26, 35, 126, .28); }
+
+/* —— 闪卡 —— */
+.flash-progress i, .quiz-progress i { background: linear-gradient(90deg, #6FA1DC, #1E2B7A); }
+.face {
+  background: radial-gradient(120% 90% at 100% 0%, #EDF3FB 0%, transparent 55%), var(--card);
+  box-shadow: 0 18px 42px rgba(23, 32, 58, .12);
+}
+.face.back { background: radial-gradient(120% 90% at 0% 100%, #F6EDD8 0%, transparent 52%), var(--card); }
+.flash-chip { color: var(--gold-deep); background: var(--saffron-soft); }
+
+/* —— 场景页 —— */
+.scene-play { background: var(--brand); box-shadow: 0 6px 14px rgba(26, 35, 126, .3); }
+.chip-btn.on { background: var(--blue-soft); border-color: #C6D8EE; color: var(--brand); }
+.chip-btn.playing { background: var(--brand); border-color: var(--brand); color: #fff; }
+.ai-chip { background: var(--saffron-soft); border-color: #E4D3A6; color: var(--gold-deep); }
+
+/* —— 测验与统计 —— */
+.result-score { color: var(--brand); }
+.stat.red b { color: var(--brand); }
+
+/* —— 口语评测 —— */
+.speech-mic {
+  background: linear-gradient(135deg, #1E2B7A 0%, #10173F 100%);
+  box-shadow: 0 14px 34px rgba(26, 35, 126, .3);
+}
+
+/* —— 聊天 —— */
+.chat-bubble.me-b { background: linear-gradient(135deg, #1E2B7A, #10173F); }
+
+/* —— 快捷块与模式卡 —— */
+.quick-tile.t-red .quick-ico { background: #E8EDF8; }
+.quick-tile.t-yellow .quick-ico { background: var(--saffron-soft); }
+.mode-card.m1 .mode-ico { background: var(--blue-soft); }
+.mode-card.m2 .mode-ico { background: var(--saffron-soft); }
+.mode-card.m5 .mode-ico { background: var(--saffron-soft); }
+
+/* —— 丝路与荣誉（金） —— */
+.silk-tag { color: var(--gold-deep); background: var(--saffron-soft); }
+.quote-card { background: linear-gradient(150deg, #FBFCFF, #F3F7FD); }
+.quote-card::before { background: linear-gradient(180deg, var(--saffron), #B98A22); }
+.quote-tag { color: var(--gold-deep); background: var(--saffron-soft); }
+
+/* —— 热力图（蓝阶） —— */
+.heat-cell[data-l="1"] { background: #DCE7F6; }
+.heat-cell[data-l="2"] { background: #B9CDEB; }
+.heat-cell[data-l="3"] { background: #6FA1DC; }
+.heat-cell[data-l="4"] { background: #1A237E; }
+
+/* —— v3 残留暖色收尾 —— */
+.scene-emoji { background: linear-gradient(150deg, #EDF3FB, #DCE7F6); }
+.line.speaking { border-color: #9FBCE8; background: #EDF3FB; box-shadow: 0 8px 20px rgba(21, 101, 192, .1); }
+.q-card { background: radial-gradient(120% 100% at 100% 0%, #EAF1FB 0%, transparent 58%), var(--card); }
+
+/* ============================================================
+   v3.1 知识库工作流（RAG-lite）界面
+   知识库命中区 + 术语审计徽标，风格沿用丝路深蓝 × 鎏金
+   ============================================================ */
+.kb-bar {
+  display: flex; align-items: center; gap: 8px;
+  margin: 10px 0 0; padding: 9px 12px;
+  background: linear-gradient(135deg, #F7FAFF, #EEF4FC);
+  border: 1px solid #D5E1F3; border-radius: 14px;
+  font-size: 11.5px; color: var(--ink-2); cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.kb-bar.open { border-color: #B9CDEB; box-shadow: 0 8px 20px rgba(21, 101, 192, .08); }
+.kb-ico { font-size: 14px; line-height: 1; }
+.kb-main { font-weight: 600; color: var(--ink); }
+.kb-main b { color: var(--brand); }
+.kb-hit {
+  margin-left: auto; padding: 2px 8px; border-radius: 999px;
+  background: var(--saffron-soft); color: var(--gold-deep);
+  font-weight: 700; font-size: 10.5px; white-space: nowrap;
+}
+.kb-chev { color: var(--muted); font-size: 10.5px; white-space: nowrap; }
+
+.kb-list { margin-top: 8px; display: flex; flex-direction: column; gap: 7px; }
+.kb-empty {
+  padding: 10px 12px; border-radius: 12px; background: var(--card-2);
+  border: 1px dashed var(--line); font-size: 11.5px; line-height: 1.6; color: var(--muted);
+}
+.kb-item {
+  padding: 9px 11px; border-radius: 12px; background: var(--card);
+  border: 1px solid var(--line); box-shadow: var(--shadow-sm);
+}
+.kb-item-head { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; }
+.kb-cat {
+  padding: 1px 7px; border-radius: 6px; font-size: 10px; font-weight: 700;
+  background: #E8EFFA; color: var(--brand);
+}
+.kb-score { margin-left: auto; font-size: 10px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.kb-zh { font-size: 12.5px; font-weight: 700; color: var(--ink); }
+.kb-es { font-family: var(--serif); font-size: 12.5px; color: var(--brand); margin-top: 1px; }
+.kb-note { font-size: 11px; line-height: 1.55; color: var(--ink-2); margin-top: 3px; }
+.kb-flow {
+  padding: 7px 10px; border-radius: 10px; background: var(--saffron-soft);
+  color: var(--gold-deep); font-size: 10.5px; font-weight: 600; text-align: center;
+}
+.chat-kbnote {
+  margin-top: 7px; padding: 6px 9px; border-radius: 9px;
+  background: #FFF6E6; border: 1px solid #F0DDB4;
+  font-size: 11px; line-height: 1.5; color: var(--gold-deep);
+}

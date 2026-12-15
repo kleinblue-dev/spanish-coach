@@ -5,9 +5,9 @@
  */
 window.ES_DATA = {
   meta: {
-    version: "1.0.0",
-    updated: "2026-12-04",
-    app: "西语教练 · Español Coach"
+    version: "3.1.0",
+    updated: "2026-12-09",
+    app: "西语教练 · 小语种一带一路学习平台"
   },
 
   tips: [
@@ -18,7 +18,9 @@ window.ES_DATA = {
     "每天 10 个新词 + 复习旧词，比一次背 100 个更有效——闪卡里的间隔复习就是干这个的。",
     "别追求一次说对：先开口，用简单句。说错 10 次的句子，比背 10 遍的句子记得牢。",
     "听不清就连读：西语语速快，先跟读整句节奏，再抠每个词。",
-    "西班牙的 c 在 e/i 前、z 在元音前及词尾读 [θ]（咬舌），拉美（seseo）一律读 [s]；听懂一种，另一种也差不多。"
+    "西班牙的 c 在 e/i 前、z 在元音前及词尾读 [θ]（咬舌），拉美（seseo）一律读 [s]；听懂一种，另一种也差不多。",
+    "拉美 19 个西语国家都已同中国签署共建「一带一路」合作文件：从墨西哥的汽车零件到智利的车厘子，跨境电商和外贸一线都在用西语。",
+    "外贸报价里最常听到 FOB（离岸价）和 CIF（到岸价）：¿Cuál es el precio FOB? 是询价第一句。"
   ],
 
   quotes: [
@@ -152,6 +154,21 @@ window.ES_DATA = {
       ["la alegría", "快乐", "名词", "Su alegría es contagiosa.", "她的快乐有感染力。"],
       ["la tristeza", "悲伤", "名词", "La tristeza pasa.", "悲伤会过去。"],
       ["el miedo", "害怕；恐惧", "名词", "No tengo miedo.", "我不害怕。"]
+    ]},
+
+    { id: "u9", name: "外贸与丝路商务", emoji: "🚢", level: "A2", words: [
+      ["la exportación", "出口", "名词", "La exportación de café crece cada año.", "咖啡出口逐年增长。"],
+      ["la importación", "进口", "名词", "La importación de cerezas chilenas aumenta.", "智利车厘子进口在增加。"],
+      ["el contenedor", "集装箱", "名词", "Un contenedor llega al puerto de Shanghái.", "一个集装箱抵达上海港。"],
+      ["el puerto", "港口", "名词", "El puerto de Chancay conecta Perú y China.", "钱凯港连接秘鲁和中国。"],
+      ["la aduana", "海关", "名词", "La aduana revisa la mercancía.", "海关正在查验货物。"],
+      ["la factura", "发票", "名词", "Envíeme la factura comercial, por favor.", "请把商业发票发给我。"],
+      ["el contrato", "合同", "名词", "Firmamos el contrato mañana.", "我们明天签合同。"],
+      ["la mercancía", "货物；商品", "名词", "La mercancía salió del almacén.", "货物已出仓。"],
+      ["el cliente", "客户", "名词", "Nuestro cliente es de México.", "我们的客户来自墨西哥。"],
+      ["negociar", "谈判；洽谈", "动词", "Negociamos el precio por correo.", "我们通过邮件谈价格。"],
+      ["el envío", "发货；货运", "名词", "¿Cuándo sale el envío?", "货什么时候发出？"],
+      ["la cooperación", "合作", "名词", "La cooperación entre China y Latinoamérica crece.", "中拉合作不断加深。"]
     ]}
   ],
 
@@ -248,8 +265,41 @@ window.ES_DATA = {
       ["B", "Sí, estudio español desde hace un año.", "是的，我学西语一年了。"],
       ["A", "¡Hablas muy bien! ¿Vives cerca?", "你说得很好！你住附近吗？"],
       ["B", "Sí, vivo a dos calles de aquí.", "是的，我住在离这里两条街的地方。"]
+    ]},
+
+    { id: "trade", name: "外贸洽谈", emoji: "🤝", level: "A2", title: "Negociación comercial · 外贸洽谈", lines: [
+      ["A", "Buenos días. Somos una empresa chilena y nos interesan sus productos.", "早上好。我们是一家智利公司，对贵司产品很感兴趣。"],
+      ["B", "Bienvenidos. Les presento nuestro catálogo de productos.", "欢迎欢迎。我给二位介绍一下我们的产品目录。"],
+      ["A", "¿Cuál es el precio FOB por contenedor?", "每个集装箱的离岸价是多少？"],
+      ["B", "Son dos mil quinientos dólares por contenedor.", "每个集装箱两千五百美元。"],
+      ["A", "Si pedimos cinco contenedores, ¿hay descuento?", "如果我们订五个集装箱，有折扣吗？"],
+      ["B", "Sí, con cinco contenedores ofrecemos un tres por ciento de descuento.", "有的，订五个集装箱可以给百分之三的折扣。"],
+      ["A", "Perfecto. Envíeme la factura y el contrato, por favor.", "太好了。请把发票和合同发给我。"],
+      ["B", "Claro. La cooperación con Latinoamérica es muy importante para nosotros.", "没问题。和拉美的合作对我们来说非常重要。"]
+    ]},
+
+    { id: "port", name: "港口物流", emoji: "⚓", level: "A2", title: "En el puerto · 港口提货", lines: [
+      ["A", "Buenas tardes. Quiero información sobre mi envío.", "下午好。我想查询我的货运信息。"],
+      ["B", "Claro. ¿Cuál es el número de su factura?", "好的。您的发票号是多少？"],
+      ["A", "Es el dos mil veintiséis, guión, ochenta y ocho.", "是 2026－88。"],
+      ["B", "Su contenedor llegó al puerto ayer. La aduana lo está revisando.", "您的集装箱昨天到港了，海关正在查验。"],
+      ["A", "¿Cuánto tiempo tardará el despacho de aduanas?", "清关大概需要多久？"],
+      ["B", "Unos dos días. Después puede recoger la mercancía.", "大约两天。之后您就可以提货了。"]
     ]}
   ],
+
+  /* 一带一路 · 西语区国家卡片（丝路之窗） */
+  countries: [
+    { flag: "🇪🇸", es: "España", zh: "西班牙", line: "China y España son socios comerciales desde hace siglos por la Ruta de la Seda.", lineZh: "几百年前经由丝绸之路，中西两国就已是贸易伙伴。", tag: "中东欧-南欧枢纽" },
+    { flag: "🇲🇽", es: "México", zh: "墨西哥", line: "Los coches y componentes mexicanos llegan al mercado chino.", lineZh: "墨西哥的汽车与零部件进入中国市场。", tag: "拉美制造业大国" },
+    { flag: "🇦🇷", es: "Argentina", zh: "阿根廷", line: "La soja argentina viaja por mar hasta puertos chinos.", lineZh: "阿根廷的大豆经海运抵达中国港口。", tag: "世界粮仓" },
+    { flag: "🇨🇱", es: "Chile", zh: "智利", line: "Las cerezas chilenas son muy populares en la Fiesta de la Primavera.", lineZh: "智利车厘子是中国春节的明星水果。", tag: "中拉自贸先行者" },
+    { flag: "🇵🇪", es: "Perú", zh: "秘鲁", line: "El puerto de Chancay conecta directamente Perú y China.", lineZh: "钱凯港让秘鲁与中国直航相连，是一带一路标志性项目。", tag: "丝路新地标" },
+    { flag: "🇨🇴", es: "Colombia", zh: "哥伦比亚", line: "El café colombiano se exporta a Asia cada semana.", lineZh: "哥伦比亚咖啡每周出口亚洲。", tag: "咖啡之国" },
+    { flag: "🇪🇨", es: "Ecuador", zh: "厄瓜多尔", line: "Los camarones ecuatorianos llegan frescos a las mesas chinas.", lineZh: "厄瓜多尔白虾新鲜直达中国餐桌。", tag: "南美渔场" },
+    { flag: "🇵🇦", es: "Panamá", zh: "巴拿马", line: "El Canal de Panamá une el comercio de Asia y América.", lineZh: "巴拿马运河连接亚洲与美洲的贸易动脉。", tag: "世界十字路口" }
+  ],
+
   grammar: [
     { id: "g1", title: "名词的阴阳性", level: "A1",
       body: "西语名词分阳性和阴性。一般以 -o 结尾的多为阳性（el libro），以 -a 结尾的多为阴性（la mesa）。也有例外：el día（白天）、la mano（手）、el problema（问题）、el mapa（地图）；另外 el agua（水）、el hambre（饥饿）是阴性名词，但单数用 el 避免 a-a 连读。",

@@ -28,11 +28,12 @@ D.units.forEach(u => u.words.forEach((w, i) => { add(w[0], "word", u.id + "-" + 
 D.scenes.forEach(s => s.lines.forEach((l, i) => add(l[1], "line", s.id + "-" + i)));
 D.quotes.forEach((q, i) => add(q[0], "quote", "q" + i));
 D.phrases.forEach((p, i) => add(p[0], "phrase", "p" + i));
+(D.countries || []).forEach((c, i) => add(c.line, "country", "c" + i));
 add("Hola. Esta es una prueba de sonido.", "test", "test");
 
 const seen = new Map(); // text -> filename
 const tasks = [];
-const prefix = { word: "w", example: "e", line: "s", quote: "q", phrase: "p", test: "t" };
+const prefix = { word: "w", example: "e", line: "s", quote: "q", phrase: "p", country: "c", test: "t" };
 const counters = {};
 for (const it of items) {
   if (seen.has(it.text)) continue;

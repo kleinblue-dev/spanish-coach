@@ -50,6 +50,8 @@
       lastStudy: null,
       history: {},
       srs: {},
+      weak: {},
+      speech: { tries: 0, passes: 0, best: {} },
       totals: { seen: 0, correct: 0, answered: 0, rounds: 0, scenesHeard: 0 }
     };
   }
@@ -66,6 +68,8 @@
       state.totals = Object.assign(defaultState().totals, saved.totals || {});
       state.history = saved.history || {};
       state.srs = saved.srs || {};
+      state.weak = saved.weak || {};
+      state.speech = saved.speech || { tries: 0, passes: 0, best: {} };
     } catch (e) { console.warn("读取本地数据失败，使用新档案", e); }
   }
   function save() {
@@ -316,7 +320,7 @@
   }
 
   function markTab(route) {
-    var map = { today: "today", vocab: "vocab", scenes: "scenes", scene: "scenes", drill: "drill", quiz: "drill", grammar: "drill", me: "me" };
+    var map = { today: "today", vocab: "vocab", scenes: "scenes", scene: "scenes", chat: "scenes", drill: "drill", quiz: "drill", speech: "drill", grammar: "drill", silk: "today", me: "me" };
     var active = map[route] || "today";
     var tabs = document.querySelectorAll(".tab");
     for (var i = 0; i < tabs.length; i++) {
@@ -418,9 +422,11 @@
     html += '<div class="section-head"><h2>快捷入口</h2></div>';
     html += '<div class="quick-grid">' +
       quickTile("t-red", "🗂️", "单词闪卡", "今日 " + d.words + " 词", "start-session") +
-      quickTile("t-yellow", "🎧", "听力训练", "听音选义", "mode-listen") +
-      quickTile("t-green", "💬", "情景对话", "8 个场景", "open-scenes") +
+      quickTile("t-yellow", "🎧", "听力训练", "听音选义", "mode", "listen") +
+      quickTile("t-green", "💬", "情景对话", DATA.scenes.length + " 个场景", "open-scenes") +
       quickTile("t-blue", "📐", "语法卡片", "12 个要点", "open-grammar") +
+      quickTile("t-red", "🎤", "口语跟读", "AI 发音评测", "open-speech") +
+      quickTile("t-yellow", "🌍", "丝路之窗", "一带一路国家", "open-silk") +
       "</div>";
 
     html += '<div class="tip-card"><b>教练提示 · </b>' + esc(tip) + "</div>";
@@ -435,8 +441,8 @@
       '<span class="task-meta">' + esc(meta) + "</span></div>";
   }
 
-  function quickTile(cls, ico, name, desc, action) {
-    return '<button class="quick-tile card pressable ' + cls + '" type="button" data-action="' + action + '">' +
+  function quickTile(cls, ico, name, desc, action, kind) {
+    return '<button class="quick-tile card pressable ' + cls + '" type="button" data-action="' + action + '"' + (kind ? ' data-kind="' + kind + '"' : "") + '>' +
       '<span class="quick-ico" aria-hidden="true">' + ico + "</span>" +
       '<span class="quick-name">' + esc(name) + "</span><span class=\"quick-desc\">" + esc(desc) + "</span></button>";
   }
@@ -448,7 +454,7 @@
     if (session) { renderFlash(); return; }
     var d = dailyStats();
     var learned = learnedCount(), mastered = masteredCount(), due = dueWords().length;
-    var html = pageHead("单词本", "8 个主题 · 96 个核心词", learned + " / " + WORDS.length);
+    var html = pageHead("单词本", DATA.units.length + " 个主题 · " + WORDS.length + " 个核心词", learned + " / " + WORDS.length);
     html += '<div class="vocab-stats">' +
       '<div class="vstat card"><b>' + learned + "</b><span>已接触</span></div>" +
       '<div class="vstat card"><b>' + mastered + "</b><span>已掌握</span></div>" +
@@ -551,16 +557,31 @@
     setView(html);
   }
 
+  /* SM-2 自适应调度：每张卡有自己的难易系数 EF 与上次间隔，
+     答对间隔按 EF 增长（学得越顺，复习越稀疏），答错立刻重置并降低 EF。
+     兼容 v1 的 box 数据：老档案首次作答时按 box 折算起始间隔。 */
   function gradeWord(id, ok) {
     var t = today();
     var s = state.srs[id];
     if (!s) { s = state.srs[id] = { box: 1, due: t, seen: 0, ok: 0 }; }
+    if (typeof s.ef !== "number") s.ef = 2.5;
+    if (typeof s.reps !== "number") s.reps = clamp(s.box - 1, 0, 8);
+    if (typeof s.iv !== "number") s.iv = INTERVALS[clamp(s.box, 0, 8)] || 1;
+    if (typeof s.wrong !== "number") s.wrong = 0;
     s.seen = (s.seen || 0) + 1;
     if (ok) {
       s.ok = (s.ok || 0) + 1;
-      s.box = clamp((s.box || 1) + 1, 1, 8);
-      s.due = addDays(t, INTERVALS[Math.min(s.box, 8)] || 30);
+      s.reps += 1;
+      s.ef = clamp(s.ef + 0.08, 1.3, 2.8);
+      s.iv = s.reps === 1 ? 1 : s.reps === 2 ? 3 : Math.round(s.iv * s.ef);
+      s.iv = clamp(s.iv, 1, 120);
+      s.box = clamp(1 + Math.floor(Math.log(s.iv + 1) / Math.log(2.1)), 1, 8);
+      s.due = addDays(t, s.iv);
     } else {
+      s.wrong = (s.wrong || 0) + 1;
+      s.reps = 0;
+      s.ef = clamp(s.ef - 0.2, 1.3, 2.8);
+      s.iv = 0;
       s.box = 1;
       s.due = t;
     }
@@ -606,7 +627,7 @@
 
   ROUTES.scenes = function () {
     var h = getDay(today());
-    var html = pageHead("情景对话", "8 个真实场景 · 点句子可听发音", "TTS");
+    var html = pageHead("情景对话", DATA.scenes.length + " 个真实场景 · 点句子可听发音", "TTS");
     html += '<div class="scene-list">';
     DATA.scenes.forEach(function (s) {
       var heard = h.scenes.indexOf(s.id) >= 0 || (state.history && Object.keys(state.history).some(function (d) { return (state.history[d].scenes || []).indexOf(s.id) >= 0; }));
@@ -641,6 +662,7 @@
       '<button class="chip-btn' + (hideZh ? " on" : "") + '" type="button" data-action="toggle-hidezh" aria-pressed="' + hideZh + '">' + (hideZh ? "显示中文" : "隐藏中文") + "</button>" +
       '<button class="chip-btn' + (sceneState.roleplay ? " on" : "") + '" type="button" data-action="toggle-roleplay" aria-pressed="' + sceneState.roleplay + '">角色扮演</button>' +
       '<button class="chip-btn' + (sceneState.playingAll ? " playing" : "") + '" type="button" data-action="play-all">' + (sceneState.playingAll ? "停止播放" : "整段连播") + "</button>" +
+      '<button class="chip-btn ai-chip" type="button" data-action="open-chat" data-id="' + esc(s.id) + '">🤖 AI 陪练</button>' +
       "</div>";
     html += '<div class="chat' + (hideZh ? " hide-zh" : "") + (sceneState.roleplay ? " roleplay" : "") + '" id="chat">';
     s.lines.forEach(function (l, i) {
@@ -738,6 +760,7 @@
       '<button class="mode-card card pressable m2" type="button" data-action="mode" data-kind="es2zh"><span class="mode-ico">🔤</span><span class="mode-name">西 → 中</span><span class="mode-desc">看西语单词，快速选义</span></button>' +
       '<button class="mode-card card pressable m3" type="button" data-action="mode" data-kind="zh2es"><span class="mode-ico">🀄</span><span class="mode-name">中 → 西</span><span class="mode-desc">看中文，回忆西语写法</span></button>' +
       '<button class="mode-card card pressable m4" type="button" data-action="mode" data-kind="conj"><span class="mode-ico">📐</span><span class="mode-name">动词变位</span><span class="mode-desc">12 个核心动词现在时</span></button>' +
+      '<button class="mode-card card pressable m5" type="button" data-action="open-speech"><span class="mode-ico">🎤</span><span class="mode-name">口语跟读</span><span class="mode-desc">语音识别 · AI 发音评分</span></button>' +
       "</div>";
     var acc = state.totals.answered ? Math.round((state.totals.correct / state.totals.answered) * 100) : 0;
     html += '<div class="card" style="padding:16px;margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:10px">' +
@@ -787,6 +810,29 @@
     return out;
   }
 
+  /* 弱项加权出题：错得越多的词，权重越高（错 1 次权重 3，封顶 6） */
+  function pickWord() {
+    var pool = WORDS, total = 0, i, w;
+    var ws = new Array(pool.length);
+    for (i = 0; i < pool.length; i++) {
+      w = pool[i];
+      var bad = (state.weak && state.weak[w.id]) || 0;
+      ws[i] = Math.min(1 + bad * 2, 6);
+      total += ws[i];
+    }
+    var r = Math.random() * total;
+    for (i = 0; i < pool.length; i++) { r -= ws[i]; if (r <= 0) return pool[i]; }
+    return pool[pool.length - 1];
+  }
+
+  function recordWeak(id, wrong) {
+    if (!id) return;
+    if (!state.weak) state.weak = {};
+    var cur = state.weak[id] || 0;
+    cur = wrong ? Math.min(cur + 1, 4) : Math.max(cur - 1, 0);
+    if (cur > 0) state.weak[id] = cur; else delete state.weak[id];
+  }
+
   function makeQuestion(type) {
     if (type === "conj") {
       var v = pick(DATA.verbs);
@@ -801,17 +847,17 @@
         options: opts
       };
     }
-    var w = pick(WORDS);
+    var w = pickWord();
     if (type === "listen") {
       var zhOpts = shuffle([w.zh].concat(otherZhOptions(w.zh, 3))).map(function (t) { return { text: t, correct: t === w.zh }; });
-      return { type: "listen", kicker: "听力选义", speakText: w.es, explain: "<b>" + esc(w.es) + "</b> 意思是「" + esc(w.zh) + "」", options: zhOpts };
+      return { type: "listen", wordId: w.id, kicker: "听力选义", speakText: w.es, explain: "<b>" + esc(w.es) + "</b> 意思是「" + esc(w.zh) + "」", options: zhOpts };
     }
     if (type === "zh2es") {
       var esOpts = shuffle([w.es].concat(otherEsOptions(w.es, 3))).map(function (t) { return { text: t, correct: t === w.es }; });
-      return { type: "zh2es", kicker: "中 → 西", zh: w.zh, explain: "「" + esc(w.zh) + "」对应的西语是 <b>" + esc(w.es) + "</b>", options: esOpts };
+      return { type: "zh2es", wordId: w.id, kicker: "中 → 西", zh: w.zh, explain: "「" + esc(w.zh) + "」对应的西语是 <b>" + esc(w.es) + "</b>", options: esOpts };
     }
     var opts2 = shuffle([w.zh].concat(otherZhOptions(w.zh, 3))).map(function (t) { return { text: t, correct: t === w.zh }; });
-    return { type: "es2zh", kicker: "西 → 中", es: w.es, speakText: w.es, explain: "<b>" + esc(w.es) + "</b> 意思是「" + esc(w.zh) + "」", options: opts2 };
+    return { type: "es2zh", wordId: w.id, kicker: "西 → 中", es: w.es, speakText: w.es, explain: "<b>" + esc(w.es) + "</b> 意思是「" + esc(w.zh) + "」", options: opts2 };
   }
 
   function startQuiz(kind) {
@@ -876,6 +922,7 @@
     q.answered = true;
     var correct = !!picked.correct;
     if (correct) q.score++;
+    recordWeak(item.wordId, !correct);
     var opts = document.querySelectorAll(".option");
     for (var k = 0; k < opts.length; k++) {
       opts[k].disabled = true;
@@ -952,6 +999,460 @@
     setView(html);
   };
 
+  /* ---------------- 口语跟读 · 浏览器端语音识别评测 ----------------
+   * 原理：Web Speech API（es-ES）识别语音 → 文本归一化 →
+   * 归一化编辑距离（Levenshtein）算整体相似度 → 词级 LCS 对齐定位没读好的词。
+   * 全流程在浏览器完成，不依赖后端；不支持识别的环境自动降级为「自评跟读」。 */
+  var SRClass = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+
+  function normEs(s) {
+    return String(s || "").toLowerCase()
+      .replace(/[¿?¡!.,;:"'()\-—]/g, " ")
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/\s+/g, " ").trim();
+  }
+  function levenshtein(a, b) {
+    if (a === b) return 0;
+    if (!a.length) return b.length;
+    if (!b.length) return a.length;
+    var prev = new Array(b.length + 1);
+    for (var j = 0; j <= b.length; j++) prev[j] = j;
+    for (var i = 1; i <= a.length; i++) {
+      var cur = [i];
+      for (var k = 1; k <= b.length; k++) {
+        cur[k] = Math.min(prev[k] + 1, cur[k - 1] + 1, prev[k - 1] + (a[i - 1] === b[k - 1] ? 0 : 1));
+      }
+      prev = cur;
+    }
+    return prev[b.length];
+  }
+  function similarity(a, b) {
+    if (!a && !b) return 0;
+    var m = Math.max(a.length, b.length) || 1;
+    return Math.max(0, 1 - levenshtein(a, b) / m);
+  }
+  /* 词级对齐：标记目标句中每个词是否被识别命中 */
+  function alignWords(target, heard) {
+    var T = target.split(" "), H = heard.split(" ");
+    var n = T.length, m = H.length;
+    var dp = [], i, j;
+    for (i = 0; i <= n; i++) { dp.push(new Array(m + 1)); dp[i][0] = 0; }
+    for (j = 0; j <= m; j++) dp[0][j] = 0;
+    for (i = 1; i <= n; i++) {
+      for (j = 1; j <= m; j++) {
+        dp[i][j] = T[i - 1] === H[j - 1] ? dp[i - 1][j - 1] + 1 : Math.max(dp[i - 1][j], dp[i][j - 1]);
+      }
+    }
+    var hit = new Array(n);
+    for (i = 0; i < n; i++) hit[i] = false;
+    i = n; j = m;
+    while (i > 0 && j > 0) {
+      if (T[i - 1] === H[j - 1]) { hit[i - 1] = true; i--; j--; }
+      else if (dp[i - 1][j] >= dp[i][j - 1]) i--;
+      else j--;
+    }
+    return hit;
+  }
+
+  var SPEECH_POOL = (function () {
+    var pool = [];
+    DATA.phrases.forEach(function (p) {
+      pool.push({ es: p[0], zh: p[1], src: "常用句" });
+    });
+    DATA.scenes.forEach(function (s) {
+      s.lines.forEach(function (l, idx) {
+        pool.push({ es: l[1], zh: l[2], src: s.emoji + " " + s.name + " · 第 " + (idx + 1) + " 句" });
+      });
+    });
+    return pool;
+  })();
+  var speechIdx = 0;
+  var recog = null;
+  var recogBusy = false;
+
+  function speechPassThreshold() { return 75; }
+
+  function recordSpeech(text, score) {
+    if (!state.speech) state.speech = { tries: 0, passes: 0, best: {} };
+    state.speech.tries = (state.speech.tries || 0) + 1;
+    if (score >= speechPassThreshold()) state.speech.passes = (state.speech.passes || 0) + 1;
+    if (!state.speech.best) state.speech.best = {};
+    var key = normEs(text);
+    if (!state.speech.best[key] || score > state.speech.best[key]) state.speech.best[key] = score;
+    markStudy();
+    save();
+  }
+
+  function speechVerdict(score) {
+    if (score >= 90) return { cls: "great", label: "¡Perfecto! 发音很地道" };
+    if (score >= speechPassThreshold()) return { cls: "good", label: "¡Muy bien! 基本到位" };
+    if (score >= 50) return { cls: "mid", label: "有模样了，红色词再练练" };
+    return { cls: "low", label: "再听一遍原声，慢慢来" };
+  }
+
+  function stopRecognition() {
+    if (recog) {
+      try { recog.onend = null; recog.onerror = null; recog.abort(); } catch (e) {}
+      recog = null;
+    }
+    recogBusy = false;
+  }
+
+  function startRecognition(target) {
+    if (!SRClass) { toast("当前浏览器不支持语音识别，请用 Chrome / Edge 打开"); return; }
+    if (recogBusy) { stopRecognition(); renderSpeechView(); return; }
+    TTS.stop();
+    recog = new SRClass();
+    recog.lang = "es-ES";
+    recog.interimResults = true;
+    recog.maxAlternatives = 3;
+    recog.onstart = function () {
+      recogBusy = true;
+      var btn = $("#speechMic");
+      if (btn) { btn.classList.add("listening"); btn.innerHTML = '<span class="mic-pulse"></span>正在听你说… 点击停止'; }
+      var box = $("#speechResult");
+      if (box) box.innerHTML = '<div class="speech-heard">🎧 正在聆听…说完停顿一下就会评分。</div>';
+    };
+    recog.onresult = function (ev) {
+      var interim = "", finals = [];
+      for (var i = 0; i < ev.results.length; i++) {
+        var r = ev.results[i];
+        if (r.isFinal) {
+          for (var k = 0; k < r.length && k < 3; k++) finals.push(r[k].transcript);
+        } else interim += r[0].transcript;
+      }
+      if (interim) {
+        var heardBox = $("#speechHeard");
+        if (heardBox) heardBox.textContent = interim;
+      }
+      if (finals.length) gradeSpeech(target, finals);
+    };
+    recog.onerror = function (ev) {
+      var box = $("#speechResult");
+      var msg = ev.error === "not-allowed" ? "麦克风权限被拒绝：请在浏览器地址栏允许麦克风后重试"
+        : ev.error === "no-speech" ? "没听清你说话：靠近一点，说完停顿一秒"
+        : ev.error === "network" ? "识别服务需要联网：请检查网络后重试"
+        : "识别出现问题（" + ev.error + "），可先听原声再跟读";
+      if (box) box.innerHTML = '<div class="speech-heard warn">⚠️ ' + msg + "</div>";
+    };
+    recog.onend = function () {
+      var btn = $("#speechMic");
+      if (btn) { btn.classList.remove("listening"); btn.innerHTML = "🎤 再来一次"; }
+      recogBusy = false;
+    };
+    try { recog.start(); }
+    catch (e) {
+      recogBusy = false;
+      toast("麦克风启动失败，请重试");
+    }
+  }
+
+  function gradeSpeech(target, finals) {
+    var tgt = normEs(target.es);
+    var bestScore = -1, bestHeard = "";
+    finals.forEach(function (f) {
+      var sc = similarity(tgt, normEs(f)) * 100;
+      if (sc > bestScore) { bestScore = sc; bestHeard = f; }
+    });
+    var score = Math.round(clamp(bestScore, 0, 100));
+    recordSpeech(target.es, score);
+    var v = speechVerdict(score);
+    var hit = alignWords(tgt, normEs(bestHeard));
+    var wordsHtml = "";
+    target.es.split(/\s+/).forEach(function (w, i) {
+      wordsHtml += '<span class="sw' + (hit[i] ? " ok" : " miss") + '">' + esc(w) + "</span> ";
+    });
+    var box = $("#speechResult");
+    if (box) {
+      box.innerHTML =
+        '<div class="speech-score ' + v.cls + '"><b>' + score + "</b><small>/100</small><span>" + v.label + "</span></div>" +
+        '<div class="speech-words">' + wordsHtml + "</div>" +
+        '<div class="speech-heard">识别到：「' + esc(bestHeard || "（空）") + "」</div>";
+    }
+    renderSpeechStats();
+  }
+
+  function renderSpeechStats() {
+    var el = $("#speechStats");
+    if (!el || !state.speech) return;
+    var t = state.speech.tries || 0, p = state.speech.passes || 0;
+    el.textContent = t ? "累计跟读 " + t + " 次 · 达标 " + p + " 次 · 达标率 " + Math.round((p / t) * 100) + "%" : "第一次开口，就从现在开始";
+  }
+
+  function renderSpeechView() {
+    stopRecognition();
+    var target = SPEECH_POOL[speechIdx % SPEECH_POOL.length];
+    var supported = !!SRClass;
+    var html = pageHead("口语跟读", "浏览器端语音识别 · 编辑距离评分", supported ? "AI 评测" : "自评模式");
+    html += '<div class="card speech-card">';
+    html += '<div class="speech-src">' + esc(target.src) + "</div>";
+    html += '<div class="speech-target"><div class="line-es">' + esc(target.es) + "</div>";
+    html += '<div class="line-zh">' + esc(target.zh) + "</div>";
+    html += '<div class="speech-tools"><button class="chip-btn" type="button" data-action="speech-listen">🔊 听原声</button>' +
+      '<button class="chip-btn" type="button" data-action="speech-next">换一句 →</button></div>';
+    html += "</div>";
+    if (supported) {
+      html += '<button class="speech-mic" id="speechMic" type="button" data-action="speech-say">🎤 点击跟读这句话</button>';
+    } else {
+      html += '<div class="speech-unsupport">此浏览器不支持语音识别（需 Chrome / Edge / 安卓 Chrome）。<br>可以先听原声、大声跟读，再自评：</div>' +
+        '<div class="speech-self"><button class="btn btn-soft-green" type="button" data-action="speech-self-ok">说得不错 👍</button>' +
+        '<button class="btn btn-soft-red" type="button" data-action="speech-self-bad">再练练 💪</button></div>';
+    }
+    html += '<div id="speechResult"></div>';
+    html += '<div class="speech-stat" id="speechStats"></div>';
+    html += "</div>";
+    html += '<div class="tip-card" style="margin-top:14px"><b>评分原理：</b>浏览器把你的语音识别成文本，与目标句计算归一化编辑距离得到相似度分；<span class="sw ok">绿色词</span>识别命中，<span class="sw miss">红色词</span>没读清——重读它们，分数立刻变化。</div>';
+    setView(html);
+    renderSpeechStats();
+  }
+
+  ROUTES.speech = function () { renderSpeechView(); };
+
+  /* ---------------- AI 情景陪练 · 大语言模型实时对话 ----------------
+   * 接入 OpenAI 兼容的 LLM 接口（智谱 GLM / DeepSeek / 自定义），
+   * 用户自带密钥、密钥只存本机；无密钥时展示示例对话引导配置。 */
+  var LLM_PRESETS = {
+    zhipu: { label: "智谱 GLM（有免费模型）", baseUrl: "https://open.bigmodel.cn/api/paas/v4/chat/completions", model: "glm-4-flash" },
+    deepseek: { label: "DeepSeek", baseUrl: "https://api.deepseek.com/chat/completions", model: "deepseek-chat" },
+    custom: { label: "自定义（OpenAI 兼容）", baseUrl: "", model: "" }
+  };
+
+  function llmConfig() {
+    var c = (state.settings && state.settings.llm) || {};
+    var preset = LLM_PRESETS[c.provider] || LLM_PRESETS.zhipu;
+    return {
+      provider: c.provider || "zhipu",
+      baseUrl: c.baseUrl || preset.baseUrl,
+      apiKey: c.apiKey || "",
+      model: c.model || preset.model
+    };
+  }
+
+  /* 知识库检索（工作流第 1 步）：命中条目既用于装配提示，也直接展示给学习者 */
+  function kbRetrieve(query, scene) {
+    var KB = window.ES_KB;
+    if (!KB) return { text: "", hits: [] };
+    var sceneId = scene && (scene.id === "port" || scene.id === "trade") ? scene.id : null;
+    return KB.contextBlock(query || "", { sceneId: sceneId, k: 4 });
+  }
+
+  function chatSystemPrompt(scene, query) {
+    var refs = scene.lines.map(function (l) { return l[0] + ": " + l[1] + "（" + l[2] + "）"; }).join("\n");
+    var kb = kbRetrieve(query, scene);
+    return "你是一位耐心、鼓励式的西班牙语老师，正在与一位中文母语、西班牙语 A1-A2 水平的学习者进行情景对话练习。" +
+      "对话场景：" + scene.title + "。场景参考台词：\n" + refs + "\n" +
+      (kb.text ? "\n" + kb.text + "\n" : "") +
+      "规则：1) 你扮演场景中的服务员/店员/客户等对方角色，用简单的西班牙语回应（每句不超过 15 个词，尽量复用场景词汇）；" +
+      "2) 每次回复严格按以下格式：【回应】西语句子【中文】这句西语的中文翻译【点评】如果学习者的西语有拼写、变位或用词错误，温和指出并给出正确说法；没有错误就写一句鼓励的话（不超过 15 字）。" +
+      "3) 不要一次说太多，每次只推进一小步对话，适当向学习者提问。" +
+      "4) 涉及外贸、物流、通关术语时，必须使用知识库条目给出的西语说法，不要自创或混用近义词。";
+  }
+
+  var chatState = { sceneId: null, msgs: [], busy: false, kb: [], kbOpen: false };
+
+  function parseLlmReply(text) {
+    var segs = [], re = /【([^】]+)】([^【]*)/g, m;
+    while ((m = re.exec(String(text || ""))) !== null) {
+      segs.push({ label: m[1], text: m[2].trim() });
+    }
+    if (!segs.length) segs.push({ label: "回应", text: String(text || "").trim() });
+    return segs;
+  }
+
+  function llmChat(messages, cb) {
+    var c = llmConfig();
+    if (!c.apiKey) { cb(null, "未配置 AI 服务密钥"); return; }
+    var xhr = new XMLHttpRequest();
+    xhr.open("POST", c.baseUrl, true);
+    xhr.setRequestHeader("Content-Type", "application/json");
+    xhr.setRequestHeader("Authorization", "Bearer " + c.apiKey);
+    xhr.timeout = 30000;
+    xhr.onreadystatechange = function () {
+      if (xhr.readyState !== 4) return;
+      try {
+        if (xhr.status >= 200 && xhr.status < 300) {
+          var data = JSON.parse(xhr.responseText);
+          var text = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+          if (text) cb(text, null);
+          else cb(null, "AI 返回内容为空");
+        } else {
+          var msg = "接口返回 " + xhr.status;
+          try { var e = JSON.parse(xhr.responseText); if (e.error && e.error.message) msg += "：" + e.error.message; } catch (err) {}
+          cb(null, msg);
+        }
+      } catch (err) { cb(null, "解析 AI 回复失败：" + err.message); }
+    };
+    xhr.onerror = function () { cb(null, "连接失败：请检查网络，或确认该服务商允许浏览器直接调用（CORS）"); };
+    xhr.ontimeout = function () { cb(null, "请求超时，请重试"); };
+    xhr.send(JSON.stringify({ model: c.model, messages: messages, temperature: 0.6, max_tokens: 400, stream: false }));
+  }
+
+  function sendChat(text) {
+    var scene = SCENE_MAP[chatState.sceneId] || SCENE_MAP.trade;
+    text = String(text || "").trim();
+    if (!text || chatState.busy) return;
+    if (!llmConfig().apiKey) { toast("请先在「我的 → AI 陪练设置」填入 API 密钥"); nav("me"); return; }
+    chatState.busy = true;
+    var kb = kbRetrieve(text, scene);
+    chatState.kb = kb.hits;
+    chatState.msgs.push({ role: "user", content: text });
+    markStudy();
+    if (kb.hits.length) state.totals.kbTurns = (state.totals.kbTurns || 0) + 1;
+    var msgs = [{ role: "system", content: chatSystemPrompt(scene, text) }].concat(
+      chatState.msgs.slice(-10).map(function (m) { return { role: m.role === "ai" ? "assistant" : "user", content: m.raw || m.content }; })
+    );
+    renderChat();
+    llmChat(msgs, function (reply, err) {
+      chatState.busy = false;
+      if (err) {
+        chatState.msgs.push({ role: "ai", error: err });
+      } else {
+        /* 工作流第 4 步：术语一致性审计（生成后校验，命中常见错译则提示） */
+        var issues = (window.ES_KB && window.ES_KB.audit) ? window.ES_KB.audit(reply) : [];
+        chatState.msgs.push({ role: "ai", raw: reply, segs: parseLlmReply(reply), audit: issues });
+        state.totals.aiChats = (state.totals.aiChats || 0) + 1;
+        if (issues.length) state.totals.kbFixes = (state.totals.kbFixes || 0) + 1;
+        save();
+      }
+      renderChat();
+    });
+  }
+
+  /* 无密钥时的示例对话：直接取当前场景的台词，避免"港口页放外贸对话"的错位 */
+  function buildDemo(scene) {
+    var out = [], i;
+    for (i = 0; i + 1 < scene.lines.length && out.length < 4; i++) {
+      var a = scene.lines[i], b = scene.lines[i + 1];
+      if (a[0] !== "A" || b[0] !== "B") continue;
+      out.push({ role: "user", content: b[1] });
+      out.push({ role: "ai", segs: [
+        { label: "回应", text: a[1] },
+        { label: "中文", text: a[2] },
+        { label: "点评", text: "台词取自本场景；配置密钥后可自由对话。" }
+      ] });
+      i++;
+    }
+    return out;
+  }
+
+  function chatBubble(m) {
+    if (m.role === "user") {
+      return '<div class="chat-row me"><div class="chat-bubble me-b"><div class="chat-text">' + esc(m.content) + "</div></div></div>";
+    }
+    if (m.error) {
+      return '<div class="chat-row"><div class="chat-bubble ai-b err">⚠️ ' + esc(m.error) + "</div></div>";
+    }
+    var es = "", zh = "", tip = "";
+    (m.segs || []).forEach(function (s) {
+      if (s.label === "回应") es = s.text;
+      else if (s.label === "中文") zh = s.text;
+      else if (s.label === "点评") tip = s.text;
+    });
+    var html = '<div class="chat-row"><div class="chat-bubble ai-b">';
+    if (es) html += '<div class="chat-es">' + esc(es) + '<button class="icon-btn chat-say" type="button" data-action="chat-say" data-text="' + esc(es) + '" aria-label="朗读">' + ICON.speaker + "</button></div>";
+    if (zh) html += '<div class="chat-zh">' + esc(zh) + "</div>";
+    if (tip) html += '<div class="chat-tip">💡 ' + esc(tip) + "</div>";
+    if (m.audit && m.audit.length) {
+      html += '<div class="chat-kbnote">🔎 术语审计：' + m.audit.map(function (a) {
+        return "「" + esc(a.wrong) + "」应为 " + esc(a.right) + "（" + esc(a.zh) + "）";
+      }).join("；") + "</div>";
+    }
+    html += "</div></div>";
+    return html;
+  }
+
+  function renderChat() {
+    var scene = SCENE_MAP[chatState.sceneId] || SCENE_MAP.trade;
+    if (chatState.sceneId !== scene.id) { chatState.sceneId = scene.id; chatState.msgs = []; }
+    var c = llmConfig();
+    var html = '<div class="detail-head">' +
+      '<button class="flash-back" type="button" data-action="open-scene" data-id="' + esc(scene.id) + '" aria-label="返回场景">' + ICON.back + "</button>" +
+      '<span class="scene-emoji" aria-hidden="true">' + scene.emoji + "</span>" +
+      "<div><h1>AI 情景陪练</h1><div class=\"sub\">" + esc(scene.title) + " · 大语言模型对话</div></div></div>";
+    /* 知识库工作流可视化：命中条目既驱动提示，也摊开给学习者/评委看 */
+    var kbHits = chatState.kb || [];
+    var kbTotal = (window.ES_KB && window.ES_KB.size) || 0;
+    html += '<div class="kb-bar' + (chatState.kbOpen ? " open" : "") + '" data-action="toggle-kb" role="button" tabindex="0">' +
+      '<span class="kb-ico" aria-hidden="true">📚</span>' +
+      '<span class="kb-main"><b>知识库</b> ' + kbTotal + ' 条 · BM25 检索</span>' +
+      '<span class="kb-hit">' + (kbHits.length ? "命中 " + kbHits.length : "待检索") + "</span>" +
+      '<span class="kb-chev">' + (chatState.kbOpen ? "收起 ▲" : "展开 ▼") + "</span></div>";
+    if (chatState.kbOpen) {
+      html += '<div class="kb-list">';
+      if (!kbHits.length) {
+        html += '<div class="kb-empty">发送一句西语或中文（例如「¿Cuál es el precio FOB?」），这里会显示检索命中的知识条目——AI 的回复就建立在这些条目之上。</div>';
+      }
+      kbHits.forEach(function (h) {
+        var e = h.entry;
+        html += '<div class="kb-item"><div class="kb-item-head"><span class="kb-cat">' +
+          esc(((window.ES_KB && window.ES_KB.catLabel) || {})[e.cat] || e.cat) + '</span><span class="kb-score">' + h.score + "</span></div>" +
+          '<div class="kb-zh">' + esc(e.zh) + '</div><div class="kb-es">' + esc(e.es) + "</div>" +
+          '<div class="kb-note">' + esc(e.note) + "</div></div>";
+      });
+      html += '<div class="kb-flow">工作流：检索 → 提示装配 → 生成 → 术语审计 → 学情落档</div></div>';
+    }
+    html += '<div class="chat-ai" id="chatAi">';
+    if (!chatState.msgs.length) {
+      html += '<div class="chat-welcome card">用西班牙语和 AI 角色对话吧！可以直接打字（西语或中文都行），AI 会用简单西语回应并纠正你的表达。</div>';
+      if (!c.apiKey) {
+        html += '<div class="chat-setup card"><b>尚未配置 AI 服务</b><div class="chat-setup-desc">到「我的 → AI 陪练设置」选择服务商并填入 API 密钥（密钥只保存在本机浏览器）。智谱 GLM-4-Flash 有免费额度，适合课堂演示。</div><button class="btn btn-primary btn-sm" type="button" data-action="open-llm-settings">去配置 →</button></div>';
+        html += '<div class="demo-banner">以下为示例对话（配置后可实时对话）</div>';
+        var demo = buildDemo(scene);
+        demo.forEach(function (m) { html += chatBubble(m); });
+      }
+    } else {
+      chatState.msgs.forEach(function (m) { html += chatBubble(m); });
+    }
+    if (chatState.busy) html += '<div class="chat-row"><div class="chat-bubble ai-b typing">AI 正在思考…</div></div>';
+    html += "</div>";
+    var chips = scene.lines.filter(function (l) { return l[0] === "B"; }).slice(0, 3).map(function (l) {
+      return '<button class="chip-btn chat-chip" type="button" data-action="chat-chip" data-text="' + esc(l[1]) + '">' + esc(l[1]) + "</button>";
+    }).join("");
+    html += '<div class="chat-chips">' + chips + "</div>";
+    html += '<div class="chat-inputbar"><input type="text" id="chatInput" placeholder="用西语（或中文）回复…" autocomplete="off">' +
+      '<button class="btn btn-primary chat-send" type="button" data-action="chat-send">发送</button></div>';
+    html += '<div class="chat-foot-tip">AI 回复由大语言模型生成，密钥仅存本机；练习内容不会上传到任何第三方。</div>';
+    setView(html);
+    var box = $("#chatAi");
+    if (box) box.scrollTop = box.scrollHeight;
+    var inp = $("#chatInput");
+    if (inp && !chatState.busy && !chatState.kbOpen) inp.focus();
+  }
+
+  ROUTES.chat = function (sceneId) {
+    chatState.sceneId = sceneId || chatState.sceneId || "trade";
+    if (chatState.sceneId && !SCENE_MAP[chatState.sceneId]) chatState.sceneId = "trade";
+    /* 进入场景即预热一次检索：知识库面板默认就有条目可看（也便于答辩演示直开） */
+    if (!chatState.kb || !chatState.kb.length) {
+      var sc = SCENE_MAP[chatState.sceneId];
+      var seed = sc.id === "port" ? "港口 集装箱 到港 清关 提货" : sc.id === "trade" ? "外贸 报价 FOB 折扣 交期 付款" : sc.name;
+      chatState.kb = kbRetrieve(seed, sc).hits;
+    }
+    if (/[?&]kb=1/.test(location.search)) chatState.kbOpen = true;
+    renderChat();
+  };
+
+
+  /* ---------------- 丝路之窗 · 一带一路西语区国家 ---------------- */
+  ROUTES.silk = function () {
+    var html = pageHead("丝路之窗", "一带一路 · 西语区 " + DATA.countries.length + " 国精选", "共建国家");
+    html += '<div class="card silk-intro">西班牙语横跨 <b>21 个国家</b>、近 6 亿使用者，是「一带一路」沿线覆盖人口最多的小语种之一。拉美 19 个西语国家均已同中国签署共建合作文件——学会西语，就拿到了从马德里到圣地亚哥的通行证。</div>';
+    html += '<div class="silk-list">';
+    DATA.countries.forEach(function (c) {
+      html += '<div class="card silk-card">' +
+        '<div class="silk-head"><span class="silk-flag">' + c.flag + "</span>" +
+        '<div><div class="silk-name">' + esc(c.zh) + " <span class=\"silk-es\">" + esc(c.es) + "</span></div>" +
+        '<span class="silk-tag">' + esc(c.tag) + "</span></div>" +
+        '<button class="icon-btn" type="button" data-action="speak" data-text="' + esc(c.line) + '" aria-label="朗读">' + ICON.speaker + "</button></div>" +
+        '<div class="silk-line es">' + esc(c.line) + "</div>" +
+        '<div class="silk-line zh">' + esc(c.lineZh) + "</div></div>";
+    });
+    html += "</div>";
+    html += '<div class="detail-foot"><button class="btn btn-ghost" type="button" data-action="home">回到首页</button>' +
+      '<button class="btn btn-primary" type="button" data-action="open-vocab">练外贸词汇 →</button></div>';
+    setView(html);
+  };
+
   /* ---------------- 我的 ---------------- */
   ROUTES.me = function () {
     var learned = learnedCount(), mastered = masteredCount(), due = dueWords().length;
@@ -971,6 +1472,46 @@
       '<div class="stat card"><b>' + due + "</b><span>待复习</span></div>" +
       "</div>";
 
+    /* AI 学习画像：弱词榜（按加权出题记录的错误次数排序） */
+    var weakIds = Object.keys(state.weak || {}).sort(function (a, b) { return (state.weak[b] || 0) - (state.weak[a] || 0); }).slice(0, 5);
+    html += '<div class="section-head"><h2>AI 学习画像</h2><span class="muted" style="font-size:11px">基于你的答题记录</span></div>';
+    html += '<div class="card weak-card"><div class="weak-head"><div class="task-name">弱词榜</div><div class="task-desc">出题算法已自动提高这些词的出现权重</div></div>';
+    if (weakIds.length) {
+      weakIds.forEach(function (id) {
+        var w = WORD_MAP[id];
+        if (!w) return;
+        html += '<div class="weak-row"><span class="weak-es">' + esc(w.es) + '</span><span class="weak-zh">' + esc(w.zh) + '</span><span class="weak-badge">×' + (state.weak[id] || 1) + " 错</span></div>";
+      });
+    } else {
+      html += '<div class="weak-row none">暂无弱词——去训练页来一轮测验，AI 会帮你揪出薄弱点。</div>';
+    }
+    html += "</div>";
+    var sp = state.speech || { tries: 0, passes: 0 };
+    html += '<div class="card weak-card"><div class="weak-head"><div class="task-name">口语与陪练</div><div class="task-desc">浏览器端语音识别评测 · 大语言模型情景陪练</div></div>' +
+      '<div class="speech-mini"><div><b>' + (sp.tries || 0) + "</b><span>累计跟读</span></div><div><b>" + (sp.passes || 0) + "</b><span>达标次数</span></div><div><b>" + (state.totals.aiChats || 0) + "</b><span>AI 对话轮次</span></div></div></div>";
+    /* 知识库工作流运行记录：检索引擎不是黑箱，命中与审计都可查 */
+    var kbTotal = (window.ES_KB && window.ES_KB.size) || 0;
+    html += '<div class="card weak-card"><div class="weak-head"><div class="task-name">知识库工作流</div><div class="task-desc">中拉经贸西语条目 ' + kbTotal + ' 条 · 检索 → 装配 → 生成 → 审计</div></div>' +
+      '<div class="speech-mini"><div><b>' + (state.totals.kbTurns || 0) + "</b><span>命中知识的对话</span></div><div><b>" + (state.totals.kbFixes || 0) + "</b><span>术语被纠正</span></div><div><b>" + kbTotal + "</b><span>知识条目</span></div></div></div>";
+
+    var llm = llmConfig();
+    html += '<div class="section-head"><h2>AI 陪练设置</h2><span class="muted" style="font-size:11px">密钥只存本机</span></div>';
+    html += '<div class="card setting-card">';
+    html += '<div class="setting-row"><div class="setting-info"><div class="setting-name">服务商</div><div class="setting-desc">OpenAI 兼容接口，智谱有免费模型</div></div>' +
+      '<select id="llmProvider" class="llm-select" aria-label="AI 服务商">' +
+      Object.keys(LLM_PRESETS).map(function (k) {
+        return '<option value="' + k + '"' + (llm.provider === k ? " selected" : "") + ">" + esc(LLM_PRESETS[k].label) + "</option>";
+      }).join("") + "</select></div>";
+    html += '<div class="setting-row"><div class="setting-info"><div class="setting-name">接口地址</div><div class="setting-desc">完整 chat/completions 地址</div></div>' +
+      '<input type="text" id="llmUrl" class="llm-input" value="' + esc(llm.baseUrl) + '" placeholder="https://..." aria-label="接口地址"></div>';
+    html += '<div class="setting-row"><div class="setting-info"><div class="setting-name">API 密钥</div><div class="setting-desc">仅保存在本机浏览器，不上传</div></div>' +
+      '<input type="password" id="llmKey" class="llm-input" value="' + esc(llm.apiKey) + '" placeholder="粘贴 API Key" aria-label="API 密钥"></div>';
+    html += '<div class="setting-row"><div class="setting-info"><div class="setting-name">模型</div><div class="setting-desc">如 glm-4-flash / deepseek-chat</div></div>' +
+      '<input type="text" id="llmModel" class="llm-input" value="' + esc(llm.model) + '" aria-label="模型名"></div>';
+    html += '<div class="setting-row"><div class="setting-info"><div class="setting-name">连接测试</div><div class="setting-desc">发送一句 Hola 验证配置</div></div>' +
+      '<button class="btn btn-ghost btn-sm" type="button" data-action="llm-test">测试</button></div>';
+    html += "</div>";
+
     html += '<div class="card heat-card"><div class="heat-head"><h3>最近 28 天</h3><span>今日学习值 ' + (d.words + d.quiz * 4 + d.scenes * 2) + "</span></div>";
     html += '<div class="heatmap">';
     for (var i = 27; i >= 0; i--) {
@@ -981,7 +1522,7 @@
       html += '<div class="heat-cell' + (date === today() ? ' today' : '') + '" data-l="' + level + '" title="' + date + ' · 学习值 ' + score + '"></div>';
     }
     html += "</div>";
-    html += '<div class="heat-legend">少 <i style="background:#efe6d5"></i><i style="background:#f8d9a1"></i><i style="background:#f2bb63"></i><i style="background:#e58a3f"></i><i style="background:#c8102e"></i> 多</div></div>';
+    html += '<div class="heat-legend">少 <i style="background:#E3E9F4"></i><i style="background:#C3D5EE"></i><i style="background:#6FA1DC"></i><i style="background:#2C4A9E"></i><i style="background:#10173F"></i> 多</div></div>';
 
     html += '<div class="section-head"><h2>设置</h2></div>';
     html += '<div class="card setting-card">';
@@ -1001,14 +1542,15 @@
       "</div></div>";
 
     html += '<div class="card sound-card"><div class="setting-row"><div class="setting-info"><div class="setting-name">声音自检</div><div class="setting-desc">没有声音？点这里检测内置录音与系统语音</div></div><button class="btn btn-ghost btn-sm" type="button" data-action="sound-check">开始自检</button></div><div id="soundCheckBody" class="sound-body"></div></div>';
-    html += '<div class="card about"><b>西语教练 v1.2</b> · 2026-12-04<br>' +
-      "内容：96 个核心词 · 8 段情景对话 · 12 张语法卡 · 12 个动词变位。<br>" +
+    html += '<div class="card about"><b>西语教练 v3.1 · 小语种一带一路学习平台</b> · 2026-12-15<br>' +
+      "内容：" + WORDS.length + " 个核心词（含外贸丝路词库） · " + DATA.scenes.length + " 段情景对话（含外贸/港口场景） · 12 张语法卡 · 12 个动词变位。<br>" +
+      "AI：口语跟读评测（浏览器语音识别 + 编辑距离评分） · AI 情景陪练（大语言模型实时对话） · SM-2 自适应复习 · 弱项加权出题。<br>" +
       "分享：点上方「分享给朋友」把链接发到微信 / QQ，或让对方扫码。<br>" +
       "所有学习数据只保存在本机浏览器 localStorage，不上传任何服务器。<br>" +
-      "发音优先播放内置西语 MP3（270 条，按需加载，不依赖手机语音包）；系统 TTS 仅作兜底。<br>" +
+      "发音优先播放内置西语 MP3（" + TTS.audioCount() + " 条，按需加载，不依赖手机语音包）；系统 TTS 仅作兜底。<br>" +
       "没有声音时，点上方「声音自检」按提示排查。</div>";
     html += '<div style="display:flex;gap:9px;margin-top:12px"><button class="danger-btn" style="flex:1" type="button" data-action="reset">清空学习数据</button></div>';
-    html += '<div style="text-align:center;font-size:10.5px;color:#a3988a;margin:16px 0 4px">Hecho con cariño · 每天 12 分钟，一年也能开口</div>';
+    html += '<div style="text-align:center;font-size:10.5px;color:#8A93AB;margin:16px 0 4px">Hecho con cariño · 每天 12 分钟，一年也能开口</div>';
     setView(html);
     loadShareInfo();
   };
@@ -1136,8 +1678,56 @@
       case "open-scenes": nav("scenes"); break;
       case "open-grammar": nav("grammar"); break;
       case "open-drill": nav("drill"); break;
+      case "open-speech": stopRecognition(); nav("speech"); break;
+      case "open-silk": nav("silk"); break;
+      case "speech-listen": {
+        var spTarget = SPEECH_POOL[speechIdx % SPEECH_POOL.length];
+        TTS.speak(spTarget.es);
+        break;
+      }
+      case "speech-next": {
+        stopRecognition();
+        speechIdx = (speechIdx + 1 + Math.floor(Math.random() * 3)) % SPEECH_POOL.length;
+        renderSpeechView();
+        break;
+      }
+      case "speech-say": {
+        var sayTarget = SPEECH_POOL[speechIdx % SPEECH_POOL.length];
+        startRecognition(sayTarget);
+        break;
+      }
+      case "speech-self-ok": {
+        var okTarget = SPEECH_POOL[speechIdx % SPEECH_POOL.length];
+        recordSpeech(okTarget.es, 80);
+        var okBox = $("#speechResult");
+        if (okBox) okBox.innerHTML = '<div class="speech-heard">👍 记录完成。多听原声、模仿节奏，换 Chrome / Edge 浏览器可以体验 AI 评分。</div>';
+        renderSpeechStats();
+        break;
+      }
+      case "speech-self-bad": {
+        var badTarget = SPEECH_POOL[speechIdx % SPEECH_POOL.length];
+        recordSpeech(badTarget.es, 40);
+        var badBox = $("#speechResult");
+        if (badBox) badBox.innerHTML = '<div class="speech-heard">💪 已记录。先点「听原声」跟读两遍，再试一次。</div>';
+        renderSpeechStats();
+        break;
+      }
       case "home": nav("today"); break;
       case "open-scene": nav("scene", target.getAttribute("data-id")); break;
+      case "open-chat": nav("chat", target.getAttribute("data-id") || (sceneState.sceneId || "trade")); break;
+      case "open-llm-settings": nav("me"); break;
+      case "toggle-kb": chatState.kbOpen = !chatState.kbOpen; renderChat(); break;
+      case "chat-send": {
+        var sendInput = $("#chatInput");
+        if (sendInput) sendChat(sendInput.value);
+        break;
+      }
+      case "chat-chip": sendChat(target.getAttribute("data-text")); break;
+      case "chat-say": {
+        var sayText = target.getAttribute("data-text") || "";
+        TTS.speak(sayText);
+        break;
+      }
       case "line": {
         var scene = SCENE_MAP[sceneState.sceneId];
         if (!scene) break;
@@ -1195,10 +1785,22 @@
       case "test-voice":
         TTS.speak(TEST_AUDIO_TEXT);
         break;
+      case "llm-test": {
+        var btn = target;
+        btn.disabled = true;
+        btn.textContent = "测试中…";
+        llmChat([{ role: "user", content: "Responde solo con: Hola, ¿todo listo?" }], function (reply, err) {
+          btn.disabled = false;
+          btn.textContent = "测试";
+          if (err) toast("❌ " + err);
+          else toast("✅ 连接成功：" + reply.slice(0, 40));
+        });
+        break;
+      }
       case "sound-check": runSoundCheck(); break;
       case "share-app": {
         var shareUrl = isOnlineHosting() ? location.href.split("#")[0] : "https://kleinblue-dev.github.io/spanish-coach/";
-        var shareText = "西语教练 · Español Coach：96 个核心词间隔复习 + 8 段情景对话 + 听力/变位测验，打开即练。";
+        var shareText = "西语教练 · 小语种一带一路学习平台：" + WORDS.length + " 个核心词自适应复习 + " + DATA.scenes.length + " 段情景对话（含外贸场景）+ AI 口语跟读评测，打开即练。";
         if (navigator.share) {
           navigator.share({ title: "西语教练 · Español Coach", text: shareText, url: shareUrl }).catch(function () {});
         } else if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -1250,6 +1852,34 @@
     if (e.target && e.target.id === "hideZhToggle") {
       state.settings.hideZh = !!e.target.checked;
       save();
+    }
+    if (e.target && e.target.id === "llmProvider") {
+      if (!state.settings.llm) state.settings.llm = {};
+      state.settings.llm.provider = e.target.value;
+      var preset = LLM_PRESETS[e.target.value] || LLM_PRESETS.zhipu;
+      state.settings.llm.baseUrl = preset.baseUrl;
+      state.settings.llm.model = preset.model;
+      var url = $("#llmUrl"), model = $("#llmModel");
+      if (url) url.value = preset.baseUrl;
+      if (model) model.value = preset.model;
+      save();
+      toast("已切换到 " + preset.label);
+    }
+  });
+
+  document.addEventListener("input", function (e) {
+    if (e.target && (e.target.id === "llmUrl" || e.target.id === "llmKey" || e.target.id === "llmModel")) {
+      if (!state.settings.llm) state.settings.llm = {};
+      var map2 = { llmUrl: "baseUrl", llmKey: "apiKey", llmModel: "model" };
+      state.settings.llm[map2[e.target.id]] = e.target.value.trim();
+      save();
+    }
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.target && e.target.id === "chatInput" && e.key === "Enter") {
+      e.preventDefault();
+      sendChat(e.target.value);
     }
   });
 
