@@ -150,7 +150,7 @@ Lucía 不是"AI 机器人"，是这本行纪里的**本地陪练 / 学习顾问
 | 书页 | 路由 | 内容与功能 |
 |---|---|---|
 | 01 今日 · Hoy | `#/today` | 封面式问候与今日行程（3 项任务：认识 10 个词 / 1 轮测验 / 听 1 段对话）、今日一句（可朗读）、同行 Lucía、章节索引、Lucía 手记、连续打卡印章 |
-| 02 词册 · Vocabulario | `#/vocab`、`#/flash` | 9 个主题 108 个 A1–A2 核心词；SM-2 自适应调度（每词独立 EF 1.3–2.8，答对间隔增长上限 120 天，答错重置）；闪卡（翻面、朗读单词/例句、「还不熟 / 记住了」）；结算 |
+| 02 词册 · Vocabulario | `#/vocab`（含闪卡；`#/flash` 非独立路由，会回落到今日） | 9 个主题 108 个 A1–A2 核心词；SM-2 自适应调度（每词独立 EF 1.3–2.8，答对间隔增长上限 120 天，答错重置）；闪卡（翻面、朗读单词/例句、「还不熟 / 记住了」）；结算 |
 | 03 情境 · Escenas | `#/scenes`、`#/scene/:id` | 10 段情景对话共 62 句：咖啡店、机场值机、酒店入住、餐厅点餐、问路、购物试衣、看病、认识新朋友、**外贸洽谈**、**港口物流**；逐句点读、整段连播、隐藏中文、角色扮演、请 Lucía 陪练 |
 | 04 训练场 · Práctica | `#/drill`、`#/quiz/:kind`、`#/grammar`、`#/speech` | 4 种测验（听力选义 / 西→中 / 中→西 / 动词变位，共 12 动词 24 题）；12 张语法卡；跟读评测（浏览器语音识别 + 归一化编辑距离 0–100 分 + 词级 LCS 红绿标记，75 分达标；不支持的浏览器降级为听读自评） |
 | 05 行囊 · Mi equipaje | `#/me` | 旅人档案与打卡热力图（28 天）；学习账簿与弱词榜；学习档案（跟读/陪练/案头统计）；**本地模型 · Lucía** 状态卡与检测连接；设置（语速、默认隐藏中文、语音试听）；分享与二维码（本机 `/api/qr`，线上静态 `assets/pages-qr.png`）；声音自检；关于与评审速览；清空数据（两次确认） |
@@ -216,7 +216,7 @@ node -e "global.window=global;require('./assets/js/kb.js');const k=globalThis.ES
 
 ```
 浏览器（SPA，原生 JS，无框架、无构建步骤）
-  │  Hash 路由：today / vocab / flash / scenes / scene/:id / drill / quiz/:kind /
+  │  Hash 路由：today / vocab / scenes / scene/:id / drill / quiz/:kind /
   │              grammar / speech / silk / me / chat/:sceneId / chat/qa
   │  直接读取：data.js（内容）· kb.js（案头 + BM25 + audit）· ai.js（ES_AI 客户端）
   │  学习数据：localStorage（escoach.v1，不落服务器）
@@ -303,7 +303,7 @@ llama.cpp llama-server（仅 127.0.0.1:11435）→ Qwen3-4B-Instruct-2507 F16 GG
 | [`docs/COMPETITION.md`](docs/COMPETITION.md) | 作品说明与答辩手册：一句话/30 秒/3 分钟讲法、评分口径对齐、v3.1→v4.0 变更、2–3 分钟与 5–8 分钟现场演示脚本、评委问答、证据表、诚实边界、**旧策划书/旧 PPT 替换段落与逐页更新表** |
 | [`docs/COPY-AUDIT.md`](docs/COPY-AUDIT.md) | 文案与西语审校记录：审校范围、关键事实核对表、问题清单（文件:行 → 修正 → 状态）、未关闭事项与复跑命令 |
 
-**旧版材料**：`output/chuangyishu-iyaic/` 下的 `创意组升级说明书.md`、`stage1/final_draft.md`、`stage3/项目创意计划书-…docx`、`deck/西语教练-创意组答辩.pptx` 为 v3.1 及更早存档，**未改动**；其中涉及 API Key / GLM / DeepSeek / 270 条 / 19 国的段落已由 `docs/COMPETITION.md` 第 8 节给出可直接粘贴的替换稿与逐页更新表。
+**旧版材料**（工作区 `output/chuangyishu-iyaic/`，未随仓库分发）：`创意组升级说明书.md`、`stage1/final_draft.md`、`stage3/项目创意计划书-…docx`、`deck/西语教练-创意组答辩.pptx` 为 v3.1 及更早存档，**未改动**；其中涉及 API Key / GLM / DeepSeek / 270 条 / 19 国的段落已由 `docs/COMPETITION.md` 第 8 节给出可直接粘贴的替换稿与逐页更新表。
 
 **版本**：v4.0.0（2026-12-15）。`assets/js/data.js` meta、`assets/js/kb.js` META、`assets/js/ai.js`、`assets/js/config.js`、`package.json`、`/api/health` 与关于页均为 4.0.0 / 2026-12-15。
 
